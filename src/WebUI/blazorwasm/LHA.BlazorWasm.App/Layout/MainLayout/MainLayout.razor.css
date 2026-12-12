@@ -24,8 +24,7 @@
 article.content {
     flex: 1;
     overflow-y: auto;
-    padding-top: 1.5rem;
-    padding-bottom: 3rem;
+    padding: 24px 24px 40px;
 }
 
 /* ── Sidebar Brand (inside HeaderTemplate) ── */
@@ -101,8 +100,8 @@ article.content {
 /* ── Responsive Content Padding ── */
 
 .top-row, article {
-    padding-left: 2rem !important;
-    padding-right: 1.5rem !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
 }
 
 @media (max-width: 640.98px) {
@@ -115,7 +114,7 @@ article.content {
     }
 
     .top-row, article {
-        padding-left: 1rem !important;
-        padding-right: 1rem !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
     }
 }

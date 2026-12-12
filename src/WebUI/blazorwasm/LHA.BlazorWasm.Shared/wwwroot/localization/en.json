@@ -1,7 +1,7 @@
 {
     "AuditLog": {
         "PageTitle": "Audit Logs",
-        "Title": "Operation Logs",
+        "Title": "Audit Logs",
         "Subtitle": "Monitor and analyze system activities",
         "PurgeLogs": "Purge Logs",
         "Service": "Service",

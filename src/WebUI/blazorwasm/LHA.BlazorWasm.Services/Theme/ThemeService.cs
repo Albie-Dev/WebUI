@@ -12,8 +12,8 @@ internal sealed class ThemeService(ThemeState themeState, ILocalStorageService l
     {
         CThemeMode.Light => "theme-light",
         CThemeMode.Dark => "theme-dark",
-        CThemeMode.System => "theme-light", // Assuming default fallback, could be enhanced with media queries
-        _ => "theme-light"
+        CThemeMode.System => "theme-dark",
+        _ => "theme-dark"
     };
 
     public async Task InitializeAsync()
@@ -26,7 +26,7 @@ internal sealed class ThemeService(ThemeState themeState, ILocalStorageService l
         }
         else
         {
-            themeState.NotifyThemeChanged(CThemeMode.System);
+            themeState.NotifyThemeChanged(CThemeMode.Dark);
         }
     }
 

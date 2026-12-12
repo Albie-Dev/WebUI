@@ -1,0 +1,649 @@
+@page "/audit-logs/deletion-dashboard"
+@namespace LHA.BlazorWasm.Modules.Host.AuditLogs.Pages
+@inherits LHAComponentBase
+@using System.Globalization
+@using LHA.Auditing
+@using LHA.BlazorWasm.HttpApi.Client.Clients
+@using LHA.Shared.Contracts.BackgroundJobs
+@using LHA.Shared.Domain.AuditLogs
+@using Microsoft.Extensions.Logging
+@inject AuditLogApiClient AuditLogService
+@inject TimeProvider TimeProvider
+
+<PageTitle>@L("AuditDeletion.Title")</PageTitle>
+
+<main class="audit-deletion-dashboard">
+    <header class="dashboard-header">
+        <div class="dashboard-heading">
+            <div class="dashboard-breadcrumb">
+                <a href="/">@L("Menu.Home")</a>
+                <i class="bi bi-chevron-right"></i>
+                <a href="/audit-logs">@L("AuditLog.Title")</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>@L("AuditDeletion.Overview")</span>
+            </div>
+            <div class="dashboard-title-row">
+                <div>
+                    <div class="dashboard-eyebrow"><span class="eyebrow-pulse"></span>@L("AuditDeletion.ControlPlane")</div>
+                    <h1>@L("AuditDeletion.Title")</h1>
+                    <p>@L("AuditDeletion.DashboardDescription")</p>
+                </div>
+                <div class="dashboard-header-actions">
+                    <span class="live-indicator"><span></span>@L("AuditDeletion.LiveData")</span>
+                    <button class="dashboard-icon-button" type="button" title="@L("AuditDeletion.Refresh")" @onclick="LoadDashboardAsync" disabled="@(_isLoading || _isPurging)">
+                        <i class="bi bi-arrow-clockwise @( _isLoading ? "is-spinning" : string.Empty)"></i>
+                    </button>
+                    <a class="dashboard-manage-link" href="/host/background-workers">
+                        <i class="bi bi-sliders2"></i>@L("AuditDeletion.ManageWorkers")
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-toolbar">
+            <div class="range-switch" role="group" aria-label="@L("AuditDeletion.ChartRange")">
+                <button type="button" class="@RangeClass("1h")" @onclick='() => SetRange("1h")'>1h</button>
+                <button type="button" class="@RangeClass("24h")" @onclick='() => SetRange("24h")'>24h</button>
+                <button type="button" class="@RangeClass("7d")" @onclick='() => SetRange("7d")'>7d</button>
+            </div>
+            <div class="sync-time">
+                <i class="bi bi-clock-history"></i>
+                @if (_lastSyncedAt.HasValue)
+                {
+                    @L("AuditDeletion.LastSynced") <time datetime="@_lastSyncedAt.Value.ToString("O")">@_lastSyncedAt.Value.ToLocalTime().ToString("HH:mm:ss")</time>
+                }
+                else
+                {
+                    @L("AuditDeletion.SyncPending")
+                }
+            </div>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(_dashboardError))
+    {
+        <div class="dashboard-error" role="alert">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>@L("AuditDeletion.DashboardLoadError"): @_dashboardError</span>
+            <button type="button" @onclick="LoadDashboardAsync">@L("AuditDeletion.Retry")</button>
+        </div>
+    }
+
+    <section class="kpi-grid" aria-label="@L("AuditDeletion.OperationalOverview")">
+        <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon kpi-icon--violet"><i class="bi bi-hdd-stack"></i></span><span class="kpi-tag">@L("AuditDeletion.Hangfire")</span></div>
+            <div class="kpi-label">@L("AuditDeletion.WorkerServers")</div>
+            <div class="kpi-value">@Metric(_statistics?.Servers)</div>
+            <div class="kpi-footnote">@_workerCapacity @L("AuditDeletion.WorkerSlots")</div>
+        </article>
+        <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon kpi-icon--cyan"><i class="bi bi-cpu"></i></span><span class="kpi-tag kpi-tag--cyan">@L("AuditDeletion.Current")</span></div>
+            <div class="kpi-label">@L("AuditDeletion.ProcessingJobs")</div>
+            <div class="kpi-value">@Metric(_statistics?.Processing)</div>
+            <div class="kpi-footnote">@_workerUtilization.ToString("0")% @L("AuditDeletion.WorkerCapacityInUse")</div>
+        </article>
+        <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon kpi-icon--amber"><i class="bi bi-hourglass-split"></i></span><span class="kpi-tag kpi-tag--amber">@L("AuditDeletion.Queue")</span></div>
+            <div class="kpi-label">@L("AuditDeletion.QueuedJobs")</div>
+            <div class="kpi-value">@Metric(_statistics?.Enqueued)</div>
+            <div class="kpi-footnote">@_queues.Count @L("AuditDeletion.ActiveQueues")</div>
+        </article>
+        <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon kpi-icon--blue"><i class="bi bi-journal-check"></i></span><span class="kpi-tag kpi-tag--blue">@L("AuditDeletion.AuditStore")</span></div>
+            <div class="kpi-label">@L("AuditDeletion.AuditRecords")</div>
+            <div class="kpi-value">@(_canReadAuditLogs ? Metric(_auditRecordCount) : "—")</div>
+            <div class="kpi-footnote">@(_canReadAuditLogs ? L("AuditDeletion.AccountServiceRecords") : L("AuditDeletion.ReadPermissionRequired"))</div>
+        </article>
+        <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon kpi-icon--red"><i class="bi bi-exclamation-octagon"></i></span><span class="kpi-tag kpi-tag--red">@L("AuditDeletion.NeedsAttention")</span></div>
+            <div class="kpi-label">@L("AuditDeletion.FailedJobs")</div>
+            <div class="kpi-value">@Metric(_statistics?.Failed)</div>
+            <div class="kpi-footnote">@L("AuditDeletion.HangfireFailedJobsNote")</div>
+        </article>
+        <article class="kpi-card">
+            <div class="kpi-top"><span class="kpi-icon kpi-icon--green"><i class="bi bi-check2-circle"></i></span><span class="kpi-tag kpi-tag--green">@L("AuditDeletion.Completed")</span></div>
+            <div class="kpi-label">@L("AuditDeletion.SucceededJobs")</div>
+            <div class="kpi-value">@Metric(_statistics?.Succeeded)</div>
+            <div class="kpi-footnote">@L("AuditDeletion.AverageDuration") <strong>@AverageDuration</strong></div>
+        </article>
+    </section>
+
+    <section class="dashboard-main-grid">
+        <article class="dashboard-panel throughput-panel">
+            <div class="panel-heading">
+                <div>
+                    <div class="panel-kicker">@L("AuditDeletion.Workload")</div>
+                    <h2>@L("AuditDeletion.ThroughputTitle")</h2>
+                    <p>@L("AuditDeletion.ThroughputDescription")</p>
+                </div>
+                <span class="panel-live"><span></span>@L("AuditDeletion.ApiReported")</span>
+            </div>
+            <div class="chart-legend">
+                <span><i class="legend-swatch legend-swatch--success"></i>@L("AuditDeletion.SucceededJobs")</span>
+                <span><i class="legend-swatch legend-swatch--failed"></i>@L("AuditDeletion.FailedJobs")</span>
+            </div>
+            @if (_isLoading && _chartPoints.Count == 0)
+            {
+                <div class="chart-empty"><span class="loading-bars"><i></i><i></i><i></i><i></i><i></i></span>@L("AuditDeletion.LoadingMetrics")</div>
+            }
+            else if (_chartPoints.Count == 0)
+            {
+                <div class="chart-empty"><i class="bi bi-bar-chart-line"></i>@L("AuditDeletion.NoThroughputData")</div>
+            }
+            else
+            {
+                <div class="throughput-chart" role="img" aria-label="@L("AuditDeletion.ThroughputTitle")">
+                    <div class="chart-y-labels">
+                        <span>@_chartMax</span><span>@(_chartMax / 2)</span><span>0</span>
+                    </div>
+                    <div class="chart-plot">
+                        <div class="chart-gridlines"><span></span><span></span><span></span></div>
+                        <div class="chart-columns">
+                            @foreach (var point in _chartPoints)
+                            {
+                                <div class="chart-column" title="@($"{point.Label}: {point.Succeeded} {L("AuditDeletion.SucceededJobs")}, {point.Failed} {L("AuditDeletion.FailedJobs")}")">
+                                    <div class="chart-bars">
+                                        <span class="chart-bar chart-bar--success" style="height:@BarHeight(point.Succeeded)"></span>
+                                        <span class="chart-bar chart-bar--failed" style="height:@BarHeight(point.Failed)"></span>
+                                    </div>
+                                    <span class="chart-label">@point.Label</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            <div class="chart-footer">
+                <span><i class="bi bi-inboxes"></i>@L("AuditDeletion.CurrentQueueDepth") <strong>@Metric(_queues.Sum(queue => queue.Length))</strong></span>
+                <span><i class="bi bi-calendar3"></i>@(_selectedRange == "7d" ? L("AuditDeletion.DailyBuckets") : L("AuditDeletion.HourlyBuckets"))</span>
+            </div>
+        </article>
+
+        <article class="dashboard-panel fleet-panel">
+            <div class="panel-heading">
+                <div>
+                    <div class="panel-kicker">@L("AuditDeletion.Infrastructure")</div>
+                    <h2>@L("AuditDeletion.WorkerFleet")</h2>
+                    <p>@L("AuditDeletion.HangfireServerStatus")</p>
+                </div>
+                <span class="fleet-count">@_servers.Count <small>@L("AuditDeletion.Servers")</small></span>
+            </div>
+            @if (_servers.Count == 0)
+            {
+                <div class="panel-empty">
+                    <span class="empty-icon"><i class="bi bi-hdd-network"></i></span>
+                    <strong>@L("AuditDeletion.NoWorkerServers")</strong>
+                    <span>@L("AuditDeletion.NoWorkerServersDescription")</span>
+                </div>
+            }
+            else
+            {
+                <div class="server-list">
+                    @foreach (var server in _servers)
+                    {
+                        <div class="server-row">
+                            <span class="server-health-dot"></span>
+                            <div class="server-details">
+                                <strong title="@server.Name">@server.Name</strong>
+                                <span>@server.WorkersCount @L("AuditDeletion.WorkerSlots") · @string.Join(", ", server.Queues)</span>
+                            </div>
+                            <div class="server-heartbeat">
+                                <strong>@FormatHeartbeat(server.Heartbeat)</strong>
+                                <span>@L("AuditDeletion.LastHeartbeat")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            <div class="fleet-footer">
+                <span><i class="bi bi-arrow-repeat"></i>@L("AuditDeletion.RegisteredQueues")</span>
+                <strong>@(_queues.Count == 0 ? L("AuditDeletion.None") : string.Join(", ", _queues.Select(queue => queue.Name)))</strong>
+            </div>
+        </article>
+    </section>
+
+    <section class="dashboard-bottom-grid">
+        <article class="dashboard-panel jobs-panel">
+            <div class="panel-heading panel-heading--compact">
+                <div>
+                    <div class="panel-kicker">@L("AuditDeletion.LiveWork")</div>
+                    <h2>@L("AuditDeletion.ActiveJobs")</h2>
+                </div>
+                <span class="table-count">@_processingJobs.Count @L("AuditDeletion.Running")</span>
+            </div>
+            @if (_processingJobs.Count == 0)
+            {
+                <div class="table-empty"><i class="bi bi-check2-circle"></i><span>@L("AuditDeletion.NoActiveJobs")</span></div>
+            }
+            else
+            {
+                <div class="table-scroll">
+                    <table class="jobs-table">
+                        <thead><tr><th>@L("AuditDeletion.Job")</th><th>@L("AuditDeletion.JobType")</th><th>@L("AuditDeletion.Worker")</th><th>@L("AuditDeletion.Started")</th></tr></thead>
+                        <tbody>
+                            @foreach (var job in _processingJobs.Take(8))
+                            {
+                                <tr>
+                                    <td><span class="job-id">#@job.JobId</span></td>
+                                    <td class="job-method" title="@job.JobMethod">@ShortMethod(job.JobMethod)</td>
+                                    <td class="job-worker">@(job.ServerId ?? L("AuditDeletion.Unknown"))</td>
+                                    <td class="job-time">@FormatJobStart(job.StartTime)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </article>
+
+        <article class="dashboard-panel activity-panel">
+            <div class="panel-heading panel-heading--compact">
+                <div>
+                    <div class="panel-kicker">@L("AuditDeletion.AuditTrail")</div>
+                    <h2>@L("AuditDeletion.RecentActivity")</h2>
+                </div>
+                <a class="panel-link" href="/audit-logs">@L("AuditDeletion.ViewAuditLogs")<i class="bi bi-arrow-up-right"></i></a>
+            </div>
+            @if (_recentActivity.Count == 0)
+            {
+                <div class="table-empty"><i class="bi bi-activity"></i><span>@L("AuditDeletion.NoRecentActivity")</span></div>
+            }
+            else
+            {
+                <div class="activity-list">
+                    @foreach (var activity in _recentActivity.Take(5))
+                    {
+                        <div class="activity-row">
+                            <span class="activity-marker activity-marker--@activity.Status.ToLowerInvariant()"><i class="@ActivityIcon(activity.Status)"></i></span>
+                            <div class="activity-copy">
+                                <strong>@activity.Status</strong>
+                                <span title="@activity.JobMethod">@ShortMethod(activity.JobMethod) · #@activity.JobId</span>
+                            </div>
+                            <time>@FormatJobStart(activity.Time)</time>
+                        </div>
+                    }
+                </div>
+            }
+        </article>
+    </section>
+
+    <section class="dashboard-panel retention-panel">
+        <div class="panel-heading">
+            <div>
+                <div class="panel-kicker">@L("AuditDeletion.RetentionControl")</div>
+                <h2>@L("AuditDeletion.RetentionTitle")</h2>
+                <p>@L("AuditDeletion.RetentionDescription")</p>
+            </div>
+            <span class="retention-lock"><i class="bi bi-shield-lock"></i>@L("AuditDeletion.PreviewBeforePurge")</span>
+        </div>
+        @if (!_canReadAuditLogs)
+        {
+            <div class="retention-permission"><i class="bi bi-lock"></i>@L("AuditDeletion.NoReadPermission")</div>
+        }
+        else
+        {
+            <div class="retention-controls">
+                <div class="retention-field">
+                    <label for="audit-service">@L("AuditDeletion.ServiceLabel")</label>
+                    <select id="audit-service" class="retention-input" @bind="_selectedService">
+                        @foreach (var service in Enum.GetValues<CServiceType>())
+                        {
+                            <option value="@service">@service</option>
+                        }
+                    </select>
+                </div>
+                <div class="retention-field">
+                    <label for="audit-cutoff">@L("AuditDeletion.CutoffLabel")</label>
+                    <input id="audit-cutoff" class="retention-input" type="date" @bind="_cutoffDate" />
+                    <span class="retention-hint">@L("AuditDeletion.CutoffHint")</span>
+                </div>
+                <div class="retention-actions">
+                    <button class="retention-button retention-button--secondary" type="button" @onclick="PreviewAsync" disabled="@(_isLoading || _isPurging)">
+                        @if (_isLoading) { <span class="button-spinner"></span> }
+                        else { <i class="bi bi-search"></i> }
+                        @L("AuditDeletion.Preview")
+                    </button>
+                    <button class="retention-button retention-button--danger" type="button" @onclick="PurgeAsync" disabled="@(!CanPurge || _isPurging || !_canDelete)">
+                        @if (_isPurging) { <span class="button-spinner"></span> }
+                        else { <i class="bi bi-trash3"></i> }
+                        @L("AuditDeletion.Purge")
+                    </button>
+                </div>
+            </div>
+            @if (_previewCount.HasValue)
+            {
+                <div class="preview-result">
+                    <span class="preview-result-icon"><i class="bi bi-clipboard2-check"></i></span>
+                    <span><strong>@Metric(_previewCount)</strong> @L("AuditDeletion.EligibleRecords") · @_previewService · @L("AuditDeletion.Cutoff") @(_previewCutoff?.ToString("yyyy-MM-dd"))</span>
+                    @if (!_canDelete)
+                    {
+                        <span class="permission-note">@L("AuditDeletion.NoDeletePermission")</span>
+                    }
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(_retentionMessage))
+            {
+                <div class="retention-message @(_retentionFailed ? "retention-message--error" : "retention-message--success")" role="status">
+                    <i class="bi @(_retentionFailed ? "bi-exclamation-circle" : "bi-check-circle")"></i>@_retentionMessage
+                </div>
+            }
+            <div class="retention-safety"><i class="bi bi-exclamation-triangle"></i>@L("AuditDeletion.SafetyNote")</div>
+        }
+    </section>
+
+    @if (_lastPurgeAt.HasValue)
+    {
+        <div class="last-purge">
+            <span class="last-purge-icon"><i class="bi bi-check2"></i></span>
+            <span><strong>@L("AuditDeletion.LastRun")</strong><small>@_lastPurgeAt.Value.ToLocalTime().ToString("g")</small></span>
+            <span class="last-purge-count"><strong>@_lastPurgeCount</strong><small>@L("AuditDeletion.LastRunCount")</small></span>
+        </div>
+    }
+</main>
+
+@code {
+    private StatisticsDto? _statistics;
+    private List<ServerDto> _servers = [];
+    private List<QueueWithTopEnqueuedJobsDto> _queues = [];
+    private List<ProcessingJobDto> _processingJobs = [];
+    private List<FailedJobDto> _failedJobs = [];
+    private List<SucceededJobDto> _succeededJobs = [];
+    private List<DeletedJobDto> _deletedJobs = [];
+    private Dictionary<DateTime, long> _hourlySucceeded = [];
+    private Dictionary<DateTime, long> _hourlyFailed = [];
+    private Dictionary<DateTime, long> _dailySucceeded = [];
+    private Dictionary<DateTime, long> _dailyFailed = [];
+    private List<ChartPoint> _chartPoints = [];
+    private List<ActivityItem> _recentActivity = [];
+    private long _auditRecordCount;
+    private bool _canReadAuditLogs;
+    private bool _canDelete;
+    private bool _isLoading;
+    private bool _isPurging;
+    private bool _retentionFailed;
+    private bool _canPurge;
+    private string? _dashboardError;
+    private string? _retentionMessage;
+    private DateTime _cutoffDate;
+    private string _selectedRange = "24h";
+    private CServiceType _selectedService = CServiceType.Account;
+    private DateTimeOffset? _lastSyncedAt;
+    private DateTimeOffset? _previewCutoff;
+    private CServiceType _previewService = CServiceType.Account;
+    private long? _previewCount;
+    private DateTimeOffset? _lastPurgeAt;
+    private int _lastPurgeCount;
+
+    private long _workerCapacity => _servers.Sum(server => (long)server.WorkersCount);
+    private bool CanPurge => _canPurge
+        && _previewCount is > 0
+        && _previewCutoff.HasValue
+        && _previewService == _selectedService
+        && _previewCutoff.Value.UtcDateTime.Date == DateTime.SpecifyKind(_cutoffDate.Date, DateTimeKind.Utc);
+    private double _workerUtilization => _workerCapacity == 0
+        ? 0
+        : Math.Clamp((double)(_statistics?.Processing ?? 0) / _workerCapacity * 100, 0, 100);
+    private long _chartMax => Math.Max(1, _chartPoints.SelectMany(point => new[] { point.Succeeded, point.Failed }).DefaultIfEmpty().Max());
+    private string AverageDuration
+    {
+        get
+        {
+            var durations = _succeededJobs
+                .Where(job => job.TotalDuration.HasValue)
+                .Select(job => job.TotalDuration!.Value)
+                .ToArray();
+            if (durations.Length == 0)
+            {
+                return "—";
+            }
+
+            var average = TimeSpan.FromMilliseconds(durations.Average());
+            return average.TotalMinutes >= 1
+                ? $"{average.TotalMinutes:0.#}m"
+                : $"{average.TotalSeconds:0.#}s";
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _canReadAuditLogs = PermissionService.HasPermission(AuditLogPermissions.AuditLogs.Read);
+        _canDelete = PermissionService.HasPermission(AuditLogPermissions.AuditLogs.Delete);
+        _cutoffDate = TimeProvider.GetUtcNow().UtcDateTime.AddDays(-90).Date;
+        await LoadDashboardAsync();
+    }
+
+    private async Task LoadDashboardAsync()
+    {
+        _isLoading = true;
+        _dashboardError = null;
+        try
+        {
+            var dashboard = await AuditLogService.GetDeletionDashboardAsync();
+            _statistics = dashboard.BackgroundJobStatistics;
+            _servers = dashboard.Servers;
+            _queues = dashboard.Queues;
+            _processingJobs = dashboard.ProcessingJobs;
+            _failedJobs = dashboard.FailedJobs;
+            _succeededJobs = dashboard.SucceededJobs;
+            _deletedJobs = dashboard.DeletedJobs;
+            _hourlySucceeded = dashboard.SucceededJobsByHour;
+            _hourlyFailed = dashboard.FailedJobsByHour;
+            _dailySucceeded = dashboard.SucceededJobsByDate;
+            _dailyFailed = dashboard.FailedJobsByDate;
+            _auditRecordCount = dashboard.AuditRecordCount;
+
+            BuildRecentActivity();
+            BuildChartPoints();
+            _lastSyncedAt = TimeProvider.GetUtcNow();
+        }
+        catch (Exception ex)
+        {
+            _dashboardError = ex.Message;
+            Logger.LogError(ex, "Unable to load the audit deletion dashboard.");
+            ToastNotification.Error($"{L("AuditDeletion.DashboardLoadError")}: {ex.Message}");
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private void BuildChartPoints()
+    {
+        var succeeded = _selectedRange == "7d" ? _dailySucceeded : _hourlySucceeded;
+        var failed = _selectedRange == "7d" ? _dailyFailed : _hourlyFailed;
+        var now = TimeProvider.GetUtcNow().UtcDateTime;
+        var rangeStart = _selectedRange == "7d" ? now.AddDays(-7) : now.AddHours(-24);
+        var timestamps = succeeded.Keys
+            .Concat(failed.Keys)
+            .Distinct()
+            .Where(timestamp => timestamp >= rangeStart)
+            .OrderBy(timestamp => timestamp)
+            .ToList();
+
+        if (_selectedRange == "1h")
+        {
+            timestamps = timestamps.TakeLast(1).ToList();
+        }
+
+        _chartPoints = timestamps
+            .Select(timestamp => new ChartPoint(
+                timestamp,
+                succeeded.GetValueOrDefault(timestamp),
+                failed.GetValueOrDefault(timestamp),
+                _selectedRange == "7d" ? timestamp.ToLocalTime().ToString("MM-dd") : timestamp.ToLocalTime().ToString("HH:mm")))
+            .ToList();
+    }
+
+    private void BuildRecentActivity()
+    {
+        _recentActivity = _succeededJobs
+            .Select(job => new ActivityItem(job.JobId, job.JobMethod, L("AuditDeletion.Succeeded"), job.SuccessTime))
+            .Concat(_failedJobs.Select(job => new ActivityItem(job.JobId, job.Method, L("AuditDeletion.Failed"), job.FailureTime)))
+            .Concat(_deletedJobs.Select(job => new ActivityItem(job.JobId, job.JobMethod, L("AuditDeletion.Deleted"), job.DeletionTime)))
+            .Where(item => item.Time.HasValue)
+            .OrderByDescending(item => item.Time)
+            .Take(10)
+            .ToList();
+    }
+
+    private void SetRange(string range)
+    {
+        _selectedRange = range;
+        BuildChartPoints();
+    }
+
+    private string RangeClass(string range) => _selectedRange == range ? "range-button range-button--active" : "range-button";
+
+    private string Metric(long? value) => value?.ToString("N0", CultureInfo.CurrentCulture) ?? "—";
+
+    private string BarHeight(long value) => value == 0
+        ? "0%"
+        : $"{Math.Clamp((double)value / _chartMax * 100, 1, 100).ToString("0.#", CultureInfo.InvariantCulture)}%";
+
+    private string FormatHeartbeat(DateTime? heartbeat)
+    {
+        if (!heartbeat.HasValue)
+        {
+            return L("AuditDeletion.Unknown");
+        }
+
+        var elapsed = TimeProvider.GetUtcNow() - new DateTimeOffset(DateTime.SpecifyKind(heartbeat.Value, DateTimeKind.Utc));
+        if (elapsed < TimeSpan.Zero)
+        {
+            return L("AuditDeletion.JustNow");
+        }
+
+        return elapsed.TotalMinutes < 1
+            ? L("AuditDeletion.JustNow")
+            : L("AuditDeletion.MinutesAgo", (int)elapsed.TotalMinutes);
+    }
+
+    private string FormatJobStart(DateTime? timestamp)
+    {
+        if (!timestamp.HasValue)
+        {
+            return L("AuditDeletion.Unknown");
+        }
+
+        var utcTime = new DateTimeOffset(DateTime.SpecifyKind(timestamp.Value, DateTimeKind.Utc));
+        var elapsed = TimeProvider.GetUtcNow() - utcTime;
+        if (elapsed < TimeSpan.Zero)
+        {
+            return L("AuditDeletion.JustNow");
+        }
+
+        return elapsed.TotalMinutes < 1
+            ? L("AuditDeletion.JustNow")
+            : elapsed.TotalHours < 1
+                ? L("AuditDeletion.MinutesAgo", (int)elapsed.TotalMinutes)
+                : utcTime.ToLocalTime().ToString("MMM d, HH:mm");
+    }
+
+    private static string ShortMethod(string? method)
+    {
+        if (string.IsNullOrWhiteSpace(method))
+        {
+            return "—";
+        }
+
+        var methodName = method.Split('.').Last();
+        return methodName.Length > 42 ? $"{methodName[..39]}..." : methodName;
+    }
+
+    private static string ActivityIcon(string status) => status switch
+    {
+        "Failed" => "bi bi-x-circle",
+        "Deleted" => "bi bi-trash3",
+        _ => "bi bi-check-circle"
+    };
+
+    private async Task PreviewAsync()
+    {
+        _retentionMessage = null;
+        _retentionFailed = false;
+        _canPurge = false;
+        _previewCount = null;
+        _previewCutoff = null;
+        var cutoff = new DateTimeOffset(DateTime.SpecifyKind(_cutoffDate.Date, DateTimeKind.Utc));
+        if (cutoff >= new DateTimeOffset(TimeProvider.GetUtcNow().UtcDateTime.Date, TimeSpan.Zero))
+        {
+            _retentionFailed = true;
+            _retentionMessage = L("AuditDeletion.InvalidCutoff");
+            return;
+        }
+
+        _isLoading = true;
+        try
+        {
+            var result = await AuditLogService.GetListAsync(
+                new AuditLogPagedRequest
+                {
+                    PageNumber = 1,
+                    PageSize = 1,
+                    DisableTenantFilter = true,
+                    Filter = new AuditLogFilter { EndTime = cutoff.AddTicks(-1) }
+                },
+                _selectedService);
+            _previewCount = result.TotalCount;
+            _previewCutoff = cutoff;
+            _previewService = _selectedService;
+            _canPurge = true;
+            _retentionMessage = _previewCount == 0 ? L("AuditDeletion.NoEligibleRecords") : null;
+        }
+        catch (Exception ex)
+        {
+            _retentionFailed = true;
+            _retentionMessage = $"{L("AuditDeletion.LoadError")}: {ex.Message}";
+            Logger.LogError(ex, "Unable to preview audit logs for service {Service}.", _selectedService);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task PurgeAsync()
+    {
+        if (!_canDelete || !CanPurge || !_previewCount.HasValue || !_previewCutoff.HasValue)
+        {
+            return;
+        }
+
+        var previewCount = _previewCount.Value;
+        var previewCutoff = _previewCutoff.Value;
+        var confirmation = L("AuditDeletion.ConfirmMessage", previewCount, _previewService);
+        if (!await JS.InvokeAsync<bool>("confirm", confirmation))
+        {
+            return;
+        }
+
+        _isPurging = true;
+        _retentionMessage = null;
+        try
+        {
+            var count = await AuditLogService.DeleteOlderThanAsync(previewCutoff, _previewService);
+            _lastPurgeCount = count;
+            _lastPurgeAt = TimeProvider.GetUtcNow();
+            _previewCount = null;
+            _canPurge = false;
+            _retentionMessage = L("AuditDeletion.PurgeSuccess", count);
+            ToastNotification.Success(_retentionMessage);
+            await LoadDashboardAsync();
+        }
+        catch (Exception ex)
+        {
+            _retentionFailed = true;
+            _retentionMessage = $"{L("AuditDeletion.PurgeError")}: {ex.Message}";
+            Logger.LogError(ex, "Unable to purge audit logs for service {Service}.", _selectedService);
+            ToastNotification.Error(_retentionMessage);
+        }
+        finally
+        {
+            _isPurging = false;
+        }
+    }
+
+    private sealed record ChartPoint(DateTime Timestamp, long Succeeded, long Failed, string Label);
+    private sealed record ActivityItem(string JobId, string? JobMethod, string Status, DateTime? Time);
+}

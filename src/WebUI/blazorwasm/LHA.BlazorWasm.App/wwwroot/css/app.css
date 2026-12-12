@@ -1,7 +1,7 @@
 html,
 body {
-    font-family: 'Outfit', 'Inter', 'Helvetica Neue', Arial, sans-serif;
-    background-color: #f8fafc;
+    font-family: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--background-color, #0d0f14);
     margin: 0;
     padding: 0;
     width: 100%;
@@ -13,34 +13,34 @@ body {
 /* Global Topbar Variables */
 :root {
     /* Topbar */
-    --topbar-height: 64px;
+    --topbar-height: 56px;
     --topbar-bg: #ffffff;
-    --topbar-border: rgba(0, 0, 0, 0.08);
-    --topbar-text: #111827;
-    --topbar-text-muted: #6b7280;
-    --topbar-accent: #3b82f6;
+    --topbar-border: #e4e7ec;
+    --topbar-text: #101828;
+    --topbar-text-muted: #667085;
+    --topbar-accent: #4f46e5;
     --topbar-z-index: 1000;
     --z-index-sidebar: 1010;
     --z-index-floating: 1020;
-    --topbar-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+    --topbar-shadow: none;
     
     /* Sidebar */
     --sidebar-bg: #ffffff;
-    --sidebar-bg-hover: rgba(0, 0, 0, 0.04);
-    --sidebar-bg-active: rgba(59, 130, 246, 0.08);
+    --sidebar-bg-hover: #f1f5f9;
+    --sidebar-bg-active: rgba(79, 70, 229, 0.08);
     --sidebar-text: #334155;
     --sidebar-text-muted: #94a3b8;
-    --sidebar-text-active: #2563eb;
-    --sidebar-border: rgba(0, 0, 0, 0.08); /* harmonized border color */
-    --sidebar-divider: rgba(0, 0, 0, 0.08); /* harmonized border color */
+    --sidebar-text-active: #4f46e5;
+    --sidebar-border: #e4e7ec;
+    --sidebar-divider: #e4e7ec;
     --sidebar-badge-bg: #ef4444;
     --sidebar-badge-text: #ffffff;
     --sidebar-overlay-bg: rgba(0, 0, 0, 0.5);
     --sidebar-scrollbar-thumb: #cbd5e1;
     --sidebar-scrollbar-track: transparent;
-    --sidebar-shadow: 4px 0 32px rgba(0, 0, 0, 0.05); /* Softer shadow for light mode */
+    --sidebar-shadow: none;
     --sidebar-resize-handle: #cbd5e1;
-    --sidebar-resize-handle-active: #2563eb;
+    --sidebar-resize-handle-active: #4f46e5;
     --sidebar-transition-speed: 250ms;
     --sidebar-icon-size: 20px;
     --sidebar-item-radius: 8px;
@@ -53,29 +53,44 @@ body {
 
     /* Surface & Colors */
     --surface-bg: #ffffff;
-    --surface-bg-alt: #f1f5f9;
+    --surface-bg-alt: #f8fafc;
     --surface-text: #1e293b;
     --surface-text-muted: #64748b;
-    --surface-border: rgba(0, 0, 0, 0.08);
-    --primary-color: #6366f1;
-    --primary-hover: #4f46e5;
-    --primary-glow: rgba(99, 102, 241, 0.2);
+    --surface-border: #e4e7ec;
+    --primary-color: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-glow: rgba(79, 70, 229, 0.12);
 }
 
 .theme-dark {
-    --topbar-bg: #111827;
-    /* Dark background */
-    --topbar-border: rgba(255, 255, 255, 0.1);
-    --topbar-text: #f3f4f6;
-    --topbar-text-muted: #9ca3af;
-    --topbar-shadow: 0 15px 30px rgba(0, 0, 0, 0.3), 0 5px 15px rgba(0, 0, 0, 0.2);
+    --topbar-bg: #13161d;
+    --topbar-border: #232834;
+    --topbar-text: #f1f5f9;
+    --topbar-text-muted: #94a3b8;
+    --topbar-accent: #818cf8;
+    --topbar-shadow: none;
 
-    /* Surface & Colors Dark */
-    --surface-bg: #1a1e26;
-    --surface-bg-alt: #11141a;
-    --surface-text: #ffffff;
+    --sidebar-bg: #0a0c10;
+    --sidebar-bg-hover: #13161d;
+    --sidebar-bg-active: rgba(79, 70, 229, 0.18);
+    --sidebar-text: #cbd5e1;
+    --sidebar-text-muted: #7c8b9f;
+    --sidebar-text-active: #c7d2fe;
+    --sidebar-border: #232834;
+    --sidebar-divider: #232834;
+    --sidebar-scrollbar-thumb: #3b4254;
+    --sidebar-shadow: none;
+    --sidebar-resize-handle: #3b4254;
+    --sidebar-resize-handle-active: #818cf8;
+
+    --surface-bg: #181c25;
+    --surface-bg-alt: #13161d;
+    --surface-text: #f1f5f9;
     --surface-text-muted: #94a3b8;
-    --surface-border: rgba(255, 255, 255, 0.08);
+    --surface-border: #232834;
+    --primary-color: #818cf8;
+    --primary-hover: #a5b4fc;
+    --primary-glow: rgba(129, 140, 248, 0.16);
 }
 
 /* Remove default Blazor outlines that clash with custom designs */
@@ -105,14 +120,14 @@ input.valid.modified {
 
 .loading-progress circle {
     fill: none;
-    stroke: #e0e0e0;
+    stroke: var(--surface-border, #232834);
     stroke-width: 0.6rem;
     transform-origin: 50% 50%;
     transform: rotate(-90deg);
 }
 
 .loading-progress circle:last-child {
-    stroke: #1b6ec2;
+    stroke: var(--primary-color, #4f46e5);
     stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
     transition: stroke-dasharray 0.05s ease-in-out;
 }

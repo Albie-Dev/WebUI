@@ -16,9 +16,9 @@
 @using LHA.BlazorWasm.Components.Tooltip
 @using LHA.BlazorWasm.Services.Helpers
 
-<PageTitle>@L("AuditLog.PageTitle")</PageTitle>
+<PageTitle>@L("AuditLog.Title")</PageTitle>
 
-<div class="audit-log-page container-fluid p-4">
+<div class="audit-log-page">
     <PremiumDialog @bind-IsVisible="_isDeleteDialogVisible" Title="@L("Common.ConfirmDelete")" Type="DialogType.Error"
                    Size="DialogSize.Small" ShowCancelButton="true" OnOk="ExecuteDeleteAsync">
         <ChildContent>
@@ -321,24 +321,40 @@
                                                 }
                                             </ChildContent>
                                         </PremiumDialog>
-                                        <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+                                        <section class="audit-page-header">
+                                            <div class="audit-page-heading">
+                                                <div class="audit-page-icon" aria-hidden="true">
+                                                    <i class="bi bi-shield-check"></i>
+                                                </div>
+                                                <div class="audit-page-title-group">
+                                                    <div class="audit-page-scope">
+                                                        <span class="audit-scope-indicator"></span>
+                                                        @L(_canReadHostLogs ? "AuditLog.ScopeHost" : "AuditLog.ScopeTenant")
+                                                    </div>
+                                                    <h1>@L("AuditLog.Title")</h1>
+                                                    <p>@L("AuditLog.Description")</p>
+                                                </div>
+                                            </div>
+                                            <div class="audit-record-count">
+                                                <span>@L("AuditLog.TotalRecords")</span>
+                                                <strong>@_totalCount.ToString("N0")</strong>
+                                            </div>
+                                        </section>
+
+                                        <div class="audit-table-card">
                                             <div class="card-body p-0">
                                                 <DataTable @ref="_dataTable" TItem="AuditLogDto" Items="_logs" Mode="CDataTableMode.ServerSide"
                                                            TotalCount="(int)_totalCount" ServerDataSource="GetDataTableResponseAsync" DefaultPageSize="10"
                                                            Searchable="false" ShowToolbar="true" CSelectionMode="CSelectionMode.Multiple" KeySelector="@(x => x.Id)"
                                                            TableId="@DataTableIds.AuditLogs" OnSelectionChanged="(items) => _selectedLogs = items.ToList()">
                                                     <ToolbarTemplate>
-                                                        <div class="d-flex justify-content-between align-items-center w-100 px-3 py-2 border-bottom"
-                                                             style="background: transparent; border-color: var(--dt-border-color) !important;">
-                                                            @if (_canReadHostLogs)
-                                                            {
-                                                                <div class="small d-flex align-items-center gap-2" style="color: var(--dt-text-secondary);">
-                                                                    <span>@L("AuditLog.TraceSource"):</span>
-                                                                    <span class="badge"
-                                                                          style="background: var(--dt-accent-soft); color: var(--dt-accent);">service.identity.lha.io</span>
-                                                                </div>
-                                                            }
-                                                            <div class="d-flex gap-2 align-items-center">
+                                                        <div class="audit-table-toolbar">
+                                                            <div class="audit-toolbar-summary">
+                                                                <i class="bi bi-list-ul" aria-hidden="true"></i>
+                                                                <span>@L("AuditLog.TotalRecords")</span>
+                                                                <strong>@_totalCount.ToString("N0")</strong>
+                                                            </div>
+                                                            <div class="audit-toolbar-actions">
                                                                 <Select TValue="CServiceType" @bind-Value="_selectedService" Options="_serviceOptions"
                                                                         Placeholder="@(L("AuditLog.Service") ?? string.Empty)" OnChange="@(async () => await (_dataTable?.RefreshAsync() ?? Task.CompletedTask))"
                                                                         Size="CInputSize.Small" Style="width: 180px;" />
@@ -351,9 +367,12 @@
                                                                     </LHAButton>
                                                                 }
                                                                 <CInput TValue="string" @bind-Value="_input.SearchQuery"
-                                                                        Placeholder="@(L("Common.GlobalSearch") ?? "Search")" Size="CInputSize.Small" Style="width: 200px;">
+                                                                        Placeholder="@(L("Common.GlobalSearch") ?? "Search")" Clearable Size="CInputSize.Small" Style="width: 220px;">
                                                                     <IconLeft><i class="bi bi-search"></i></IconLeft>
                                                                 </CInput>
+                                                                <LHAButton Style="CButtonStyle.Secondary" OnClick="SearchLogsAsync">
+                                                                    <i class="bi bi-search"></i> @L("AuditLog.Search")
+                                                                </LHAButton>
                                                                 <LHAButton Style="CButtonStyle.Secondary"
                                                                            OnClick="() => _dataTable?.RefreshAsync() ?? Task.CompletedTask">
                                                                     <i class="bi bi-arrow-clockwise"></i>

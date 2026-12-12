@@ -11,6 +11,8 @@ using LHA.Shared.Domain.AuditLogs;
 using LHA.Shared.Domain.AuditLogActions;
 using LHA.Shared.Domain.EntityChanges;
 using LHA.Shared.Domain.EntityPropertyChanges;
+using LHA.Shared.Contracts.BackgroundJobs;
+using Hangfire;
 
 namespace LHA.Account.HttpApi;
 
@@ -42,6 +44,101 @@ public static class AccountAuditLogEndpoints
         .WithName("GetAccountAuditLogs")
         .WithSummary("Returns paged audit logs. Automatically handles cross-tenant view for Host Admins via DbContext.")
         .Produces<ApiResponse<PagedResultDto<AuditLogDto>>>();
+
+        group.MapGet("/deletion-dashboard", async (
+            [FromServices] IAuditLogAppService service,
+            [FromServices] JobStorage jobStorage,
+            CancellationToken cancellationToken) =>
+        {
+            var monitoringApi = jobStorage.GetMonitoringApi();
+            var stats = monitoringApi.GetStatistics();
+            var auditRecordCount = await service.GetAuditLogCountAsync(
+                new AuditLogPagedRequest { DisableTenantFilter = true },
+                cancellationToken);
+
+            var result = new AuditDeletionDashboardDto
+            {
+                AuditRecordCount = auditRecordCount,
+                BackgroundJobStatistics = new StatisticsDto
+                {
+                    Servers = stats.Servers,
+                    Recurring = stats.Recurring,
+                    Enqueued = stats.Enqueued,
+                    Queues = stats.Queues,
+                    Scheduled = stats.Scheduled,
+                    Processing = stats.Processing,
+                    Succeeded = stats.Succeeded,
+                    Failed = stats.Failed,
+                    Deleted = stats.Deleted,
+                    Retries = stats.Retries,
+                    Awaiting = stats.Awaiting
+                },
+                Servers = monitoringApi.Servers().Select(server => new ServerDto
+                {
+                    Name = server.Name,
+                    WorkersCount = server.WorkersCount,
+                    StartTime = server.StartedAt,
+                    Queues = server.Queues?.ToList() ?? [],
+                    Heartbeat = server.Heartbeat
+                }).ToList(),
+                Queues = monitoringApi.Queues().Select(queue => new QueueWithTopEnqueuedJobsDto
+                {
+                    Name = queue.Name,
+                    Length = queue.Length,
+                    Fetched = queue.Fetched,
+                    FirstJobs = queue.FirstJobs.Select(job => new EnqueuedJobDto
+                    {
+                        JobId = job.Key,
+                        Method = job.Value.Job?.Method.Name,
+                        State = job.Value.State
+                    }).ToList()
+                }).ToList(),
+                ProcessingJobs = monitoringApi.ProcessingJobs(0, 50).Select(job => new ProcessingJobDto
+                {
+                    JobId = job.Key,
+                    JobMethod = job.Value.Job?.Method.Name,
+                    LoadExceptionMessage = job.Value.LoadException?.Message,
+                    InProcessingState = job.Value.InProcessingState,
+                    ServerId = job.Value.ServerId,
+                    StartTime = job.Value.StartedAt
+                }).ToList(),
+                FailedJobs = monitoringApi.FailedJobs(0, 50).Select(job => new FailedJobDto
+                {
+                    JobId = job.Key,
+                    Method = job.Value.Job?.Method.Name,
+                    ExceptionDetails = job.Value.ExceptionDetails,
+                    FailureTime = job.Value.FailedAt
+                }).ToList(),
+                SucceededJobs = monitoringApi.SucceededJobs(0, 50).Select(job => new SucceededJobDto
+                {
+                    JobId = job.Key,
+                    JobMethod = job.Value.Job?.Method.Name,
+                    LoadExceptionMessage = job.Value.LoadException?.Message,
+                    Result = job.Value.Result?.ToString(),
+                    TotalDuration = job.Value.TotalDuration,
+                    SuccessTime = job.Value.SucceededAt,
+                    InSucceededState = job.Value.InSucceededState
+                }).ToList(),
+                DeletedJobs = monitoringApi.DeletedJobs(0, 50).Select(job => new DeletedJobDto
+                {
+                    JobId = job.Key,
+                    JobMethod = job.Value.Job?.Method.Name,
+                    LoadExceptionMessage = job.Value.LoadException?.Message,
+                    DeletionTime = job.Value.DeletedAt,
+                    InDeletedState = job.Value.InDeletedState
+                }).ToList(),
+                SucceededJobsByDate = new Dictionary<DateTime, long>(monitoringApi.SucceededByDatesCount()),
+                FailedJobsByDate = new Dictionary<DateTime, long>(monitoringApi.FailedByDatesCount()),
+                SucceededJobsByHour = new Dictionary<DateTime, long>(monitoringApi.HourlySucceededJobs()),
+                FailedJobsByHour = new Dictionary<DateTime, long>(monitoringApi.HourlyFailedJobs())
+            };
+
+            return Results.Ok(ApiResponse<AuditDeletionDashboardDto>.Ok(result));
+        })
+        .RequireAuthorization(AccountPermissions.AuditLogManagement.Read)
+        .WithName("GetAccountAuditDeletionDashboard")
+        .WithSummary("Returns Account audit-log totals and live Hangfire operational metrics for the deletion dashboard.")
+        .Produces<ApiResponse<AuditDeletionDashboardDto>>();
 
         group.MapGet("/{id:guid}", async (
             Guid id,

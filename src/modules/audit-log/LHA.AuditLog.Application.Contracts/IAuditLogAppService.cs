@@ -25,6 +25,13 @@ public interface IAuditLogAppService
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Returns the number of audit logs matching the specified filter without loading audit details.
+    /// </summary>
+    Task<long> GetAuditLogCountAsync(
+        AuditLogPagedRequest pagedRequest,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets a single audit log by its unique identifier, including all
     /// actions, entity changes, and property changes.
     /// </summary>

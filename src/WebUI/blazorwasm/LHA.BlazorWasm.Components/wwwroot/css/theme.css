@@ -1,5 +1,5 @@
 :root {
-    --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-family: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 
     /* Z-Index Design Tokens */
     --z-index-under: -1;
@@ -20,39 +20,52 @@
 }
 
 .theme-light {
-    --background-color: #ecf1fd;
-    --text-color: #1a1c21;
-    --text-muted: #5e6470;
-    --border-color: #eaecf0;
-    --hover-bg: #f9fafb;
-    --theme-toggle-bg: #f2f4f7;
-    --theme-toggle-track: #d0d5dd;
-    --card-bg: rgba(255, 255, 255, 0.85);
-    --card-shadow: 0 12px 16px -4px rgba(16, 24, 40, 0.1), 0 4px 6px -2px rgba(16, 24, 40, 0.05);
+    --background-color: #f8fafc;
+    --text-color: #101828;
+    --text-muted: #667085;
+    --border-color: #e4e7ec;
+    --hover-bg: #f1f5f9;
+    --theme-toggle-bg: #f1f5f9;
+    --theme-toggle-track: #cbd5e1;
+    --card-bg: #ffffff;
+    --card-shadow: none;
+    --surface-bg: #ffffff;
+    --surface-bg-alt: #f8fafc;
+    --surface-text: #1e293b;
+    --surface-text-muted: #64748b;
+    --surface-border: #e4e7ec;
+    --primary-color-rgb: 79, 70, 229;
+    --bs-body-bg: #f8fafc;
+    --bs-body-color: #101828;
+    --bs-border-color: #e4e7ec;
+    --bs-secondary-color: #667085;
+    --bs-tertiary-bg: #f1f5f9;
+    --bs-primary-rgb: 79, 70, 229;
+    --bs-success-rgb: 16, 185, 129;
+    --bs-warning-rgb: 245, 158, 11;
+    --bs-danger-rgb: 239, 68, 68;
 
-    /* Picker Premium Palette */
-    --primary-color: #6366f1;
-    /* Indigo */
-    --primary-hover: #4f46e5;
-    --range-bg: rgba(99, 102, 241, 0.08);
+    --primary-color: #4f46e5;
+    --primary-hover: #4338ca;
+    --range-bg: rgba(79, 70, 229, 0.1);
     --input-bg: #ffffff;
     --input-border: #cbd5e1;
-    --input-accent: #6366f1;
-    --input-accent-glow: rgba(99, 102, 241, 0.2);
+    --input-accent: #4f46e5;
+    --input-accent-glow: rgba(79, 70, 229, 0.16);
     --popup-bg: #ffffff;
-    --popup-border: #eaecf0;
-    --popup-shadow: 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03);
+    --popup-border: #e4e7ec;
+    --popup-shadow: 0 16px 40px rgba(16, 24, 40, 0.12);
     --day-other-month: #d0d5dd;
-    --divider-color: #f2f4f7;
-    --today-border: #6366f1;
+    --divider-color: #eaecf0;
+    --today-border: #4f46e5;
 
     /* Validation Colors */
-    --success-color: #12b76a;
-    --success-bg: rgba(18, 183, 106, 0.08);
-    --warning-color: #f79009;
-    --warning-bg: rgba(247, 144, 9, 0.08);
-    --error-color: #f04438;
-    --error-bg: rgba(240, 68, 56, 0.08);
+    --success-color: #059669;
+    --success-bg: rgba(16, 185, 129, 0.1);
+    --warning-color: #d97706;
+    --warning-bg: rgba(245, 158, 11, 0.1);
+    --error-color: #dc2626;
+    --error-bg: rgba(239, 68, 68, 0.1);
 
     /* CInput Variables */
     --lha-input-bg: #ffffff;
@@ -61,56 +74,69 @@
     --lha-input-icon: #94a3b8;
     --lha-input-placeholder: #64748b;
     --lha-primary: #4f46e5;
-    --lha-primary-glow: rgba(79, 70, 229, 0.15);
+    --lha-primary-glow: rgba(79, 70, 229, 0.16);
     --lha-input-autofill-bg: #ffffff;
     --lha-input-autofill-text: #1e293b;
 }
 
 .theme-dark {
-    --background-color: #0f1115;
-    --text-color: #f9fafb;
-    --text-muted: #cbd5e1;
-    --border-color: #1e293b;
-    --hover-bg: #1e293b;
-    --theme-toggle-bg: #1e293b;
-    --theme-toggle-track: #334155;
-    --card-bg: rgba(30, 41, 59, 0.8);
-    --card-shadow: 0 20px 24px -4px rgba(0, 0, 0, 0.3), 0 8px 8px -4px rgba(0, 0, 0, 0.2);
+    --background-color: #0d0f14;
+    --text-color: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-color: #232834;
+    --hover-bg: #1f2430;
+    --theme-toggle-bg: #181c25;
+    --theme-toggle-track: #3b4254;
+    --card-bg: #181c25;
+    --card-shadow: none;
+    --surface-bg: #181c25;
+    --surface-bg-alt: #13161d;
+    --surface-text: #f1f5f9;
+    --surface-text-muted: #94a3b8;
+    --surface-border: #232834;
+    --primary-color-rgb: 129, 140, 248;
+    --bs-body-bg: #0d0f14;
+    --bs-body-color: #f1f5f9;
+    --bs-border-color: #232834;
+    --bs-secondary-color: #94a3b8;
+    --bs-tertiary-bg: #13161d;
+    --bs-primary-rgb: 79, 70, 229;
+    --bs-success-rgb: 16, 185, 129;
+    --bs-warning-rgb: 245, 158, 11;
+    --bs-danger-rgb: 239, 68, 68;
 
-    /* Picker Premium Palette */
     --primary-color: #818cf8;
-    /* Lighter Indigo */
     --primary-hover: #a5b4fc;
-    --range-bg: rgba(129, 140, 248, 0.15);
-    --input-bg: rgba(0, 0, 0, 0.25);
-    --input-border: rgba(255, 255, 255, 0.1);
+    --range-bg: rgba(79, 70, 229, 0.2);
+    --input-bg: #13161d;
+    --input-border: #3b4254;
     --input-accent: #818cf8;
     --input-accent-glow: rgba(129, 140, 248, 0.2);
-    --popup-bg: #1e232d;
-    --popup-border: #334155;
-    --popup-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
-    --day-other-month: #475569;
-    --divider-color: #1e293b;
+    --popup-bg: #1f2430;
+    --popup-border: #3b4254;
+    --popup-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    --day-other-month: #64748b;
+    --divider-color: #232834;
     --today-border: #818cf8;
 
     /* Validation Colors */
-    --success-color: #32d583;
-    --success-bg: rgba(50, 213, 131, 0.15);
-    --warning-color: #fdb022;
-    --warning-bg: rgba(253, 176, 34, 0.15);
-    --error-color: #fda29b;
-    --error-bg: rgba(253, 162, 155, 0.15);
+    --success-color: #10b981;
+    --success-bg: #064e3b;
+    --warning-color: #f59e0b;
+    --warning-bg: #451a03;
+    --error-color: #ef4444;
+    --error-bg: #450a0a;
 
     /* CInput Variables */
-    --lha-input-bg: rgba(0, 0, 0, 0.25);
-    --lha-input-border: rgba(255, 255, 255, 0.1);
-    --lha-input-text: #ffffff;
-    --lha-input-icon: rgba(255, 255, 255, 0.3);
-    --lha-input-placeholder: rgba(255, 255, 255, 0.4);
+    --lha-input-bg: #13161d;
+    --lha-input-border: #3b4254;
+    --lha-input-text: #f1f5f9;
+    --lha-input-icon: #94a3b8;
+    --lha-input-placeholder: #7c8b9f;
     --lha-primary: #818cf8;
     --lha-primary-glow: rgba(129, 140, 248, 0.2);
-    --lha-input-autofill-bg: rgba(10, 10, 18, 0.95);
-    --lha-input-autofill-text: #ffffff;
+    --lha-input-autofill-bg: #13161d;
+    --lha-input-autofill-text: #f1f5f9;
 }
 
 .theme-light,
@@ -120,6 +146,11 @@
     font-family: var(--font-family);
     min-height: 100vh;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    color-scheme: light;
+}
+
+.theme-dark {
+    color-scheme: dark;
 }
 
 .theme-light body,
@@ -129,8 +160,8 @@
 }
 
 .theme-dark .top-row {
-    background-color: #1a1c21 !important;
-    border-bottom: 1px solid #1e293b !important;
+    background-color: #13161d !important;
+    border-bottom: 1px solid #232834 !important;
 }
 
 .text-muted {
@@ -138,18 +169,18 @@
 }
 
 .theme-dark .select-dropdown {
-    background-color: #1a1f26 !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8) !important;
+    background-color: #1f2430 !important;
+    border: 1px solid #3b4254 !important;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5) !important;
 }
 
 .theme-dark .lang-name,
 .theme-dark .lang-option-item .lang-name,
 .theme-dark .lang-selected-item .lang-name {
-    color: #ffffff !important;
+    color: #f1f5f9 !important;
     opacity: 1 !important;
 }
 
 .theme-dark .select-item:not(.selected):not(:hover) .lang-name {
-    color: rgba(255, 255, 255, 0.9) !important;
+    color: #cbd5e1 !important;
 }

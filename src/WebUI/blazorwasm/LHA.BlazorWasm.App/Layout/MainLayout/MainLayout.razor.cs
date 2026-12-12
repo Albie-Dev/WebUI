@@ -38,7 +38,27 @@ public partial class MainLayout : LHALayoutComponentBase
                 new() { Id = "host-tenants", TitleKey = "Sidebar.Tenants", Href = "/host/tenants", Icon = """<i class="bi bi-building"></i>""", RequiredPermission = TenantManagementPermissions.Tenants.Read },
                 new() { Id = "host-roles", TitleKey = "Sidebar.Roles", Href = "/host/roles", Icon = """<i class="bi bi-person-vcard"></i>""", RequiredPermission = IdentityPermissions.Roles.Read },
                 new() { Id = "background-workers", TitleKey = "Sidebar.BackgroundWorkers", Href = "/host/background-workers", Icon = """<i class="bi bi-gear"></i>""", RequiredPermission = null },
-                new() { Id = "host-audit-logs", TitleKey = "Sidebar.AuditLogs", Href = "/audit-logs", Icon = """<i class="bi bi-journal-text"></i>""", RequiredPermission = AuditLogPermissions.AuditLogs.Read }
+                new()
+                {
+                    Id = "host-audit-logs",
+                    TitleKey = "Sidebar.AuditLogs",
+                    Href = "/audit-logs",
+                    MatchMode = CNavLinkMatchMode.Exact,
+                    Icon = """<i class="bi bi-journal-text"></i>""",
+                    RequiredPermission = AuditLogPermissions.AuditLogs.Read,
+                    Children = new()
+                    {
+                        new()
+                        {
+                            Id = "audit-deletion-dashboard",
+                            TitleKey = "Sidebar.AuditDeletionDashboard",
+                            Href = "/audit-logs/deletion-dashboard",
+                            MatchMode = CNavLinkMatchMode.Exact,
+                            Icon = """<i class="bi bi-trash3"></i>""",
+                            RequiredPermission = AuditLogPermissions.AuditLogs.Read
+                        }
+                    }
+                }
             }
         },
         new()

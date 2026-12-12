@@ -116,6 +116,18 @@ namespace LHA.BlazorWasm.Modules.Host.AuditLogs.Pages
             return new DataTableResponse<AuditLogDto> { Items = _logs, TotalCount = (int)_totalCount };
         }
 
+        private async Task SearchLogsAsync()
+        {
+            _input.PageNumber = 1;
+            if (_dataTable is not null)
+            {
+                await _dataTable.RefreshAsync();
+                return;
+            }
+
+            await LoadLogsAsync();
+        }
+
         private CHttpMethodType GetMethodEnum(string? method) => method?.ToUpper() switch
         {
             "GET" => CHttpMethodType.GET,

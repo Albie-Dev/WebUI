@@ -47,6 +47,16 @@ public class AuditLogApiClient : ApiClientBase
     }
 
     /// <summary>
+    /// Gets live Account audit-log totals and background-job operational metrics for the deletion dashboard.
+    /// </summary>
+    public async Task<AuditDeletionDashboardDto> GetDeletionDashboardAsync()
+    {
+        var response = await GetAsync<AuditDeletionDashboardDto>("api/v1/account/audit-logs/deletion-dashboard");
+        return response.Result.Data
+            ?? throw new InvalidOperationException("The audit deletion dashboard API returned no data.");
+    }
+
+    /// <summary>
     /// Gets the audit log by ID.
     /// </summary>
     /// <param name="id"></param>

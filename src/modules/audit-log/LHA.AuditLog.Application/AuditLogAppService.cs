@@ -66,6 +66,14 @@ public class AuditLogAppService : ApplicationService, IAuditLogAppService
     }
 
     /// <inheritdoc />
+    public async virtual Task<long> GetAuditLogCountAsync(
+        AuditLogPagedRequest pagedRequest,
+        CancellationToken cancellationToken = default)
+    {
+        return await _auditLogRepository.GetCountAsync(pagedRequest, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async virtual Task DeleteAuditLogAsync(Guid id, CancellationToken cancellationToken = default)
     {
         await _auditLogRepository.DeleteAsync(id, cancellationToken);

@@ -47,6 +47,8 @@ public partial class DateRangePicker<TInner> : PickerBase<DateRange<TInner>>
                 }
                 else
                 {
+                    var now = CurrentDate;
+                    LeftState.CurrentMonth = new DateTime(now.Year, now.Month, 1);
                     RightState.CurrentMonth = LeftState.CurrentMonth.AddMonths(1);
                 }
             }
