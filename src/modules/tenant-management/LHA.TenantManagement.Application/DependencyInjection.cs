@@ -12,6 +12,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddTenantManagementApplication(this IServiceCollection services)
     {
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
+
         services.TryAddScoped<ITenantAppService, TenantAppService>();
         services.TryAddTransient<TenantManager>();
 

@@ -10,7 +10,7 @@ using LHA.UnitOfWork;
 namespace LHA.Identity.Application;
 
 /// <summary>
-/// Application service for <see cref="IdentityUser"/> management.
+/// Application service for <see cref="IdentityUserEntity"/> management.
 /// </summary>
 public sealed class IdentityUserAppService : ApplicationService, IIdentityUserAppService
 {
@@ -20,6 +20,7 @@ public sealed class IdentityUserAppService : ApplicationService, IIdentityUserAp
     private readonly IUnitOfWorkManager _uowManager;
     private readonly ISecurityVersionManager _securityVersionManager;
     private readonly IEventBus _eventBus;
+    private readonly TimeProvider _timeProvider;
 
     public IdentityUserAppService(
         IIdentityUserRepository userRepository,
@@ -27,7 +28,8 @@ public sealed class IdentityUserAppService : ApplicationService, IIdentityUserAp
         IdentityUserManager userManager,
         IUnitOfWorkManager uowManager,
         ISecurityVersionManager securityVersionManager,
-        IEventBus eventBus)
+        IEventBus eventBus,
+        TimeProvider timeProvider)
     {
         _userRepository = userRepository;
         _roleRepository = roleRepository;
@@ -35,6 +37,7 @@ public sealed class IdentityUserAppService : ApplicationService, IIdentityUserAp
         _uowManager = uowManager;
         _securityVersionManager = securityVersionManager;
         _eventBus = eventBus;
+        _timeProvider = timeProvider;
     }
 
     // ─── CRUD ────────────────────────────────────────────────────────
@@ -80,7 +83,7 @@ public sealed class IdentityUserAppService : ApplicationService, IIdentityUserAp
 
         // Assign extra roles (beyond defaults)
         foreach (var roleId in input.RoleIds)
-            user.AddRole(roleId);
+            user.AddRole(roleId, _timeProvider.GetUtcNow());
 
         await _userRepository.InsertAsync(user);
         await uow.CompleteAsync();
@@ -233,7 +236,7 @@ public sealed class IdentityUserAppService : ApplicationService, IIdentityUserAp
 
     // ─── Mapping ─────────────────────────────────────────────────────
 
-    private async Task<IdentityUserDto> MapToDtoAsync(IdentityUser user)
+    private async Task<IdentityUserDto> MapToDtoAsync(IdentityUserEntity user)
     {
         var roleIds = user.Roles.Select(r => r.RoleId).ToList();
         var roles = roleIds.Count > 0
@@ -272,16 +275,16 @@ public sealed class IdentityUserAppService : ApplicationService, IIdentityUserAp
         };
     }
 
-    private static void SyncRoles(IdentityUser user, List<Guid> desiredRoleIds)
+    private void SyncRoles(IdentityUserEntity user, List<Guid> desiredRoleIds)
     {
         // Remove roles not in the desired list
         var currentRoleIds = user.Roles.Select(r => r.RoleId).ToList();
         foreach (var removeId in currentRoleIds.Except(desiredRoleIds))
-            user.RemoveRole(removeId);
+            user.RemoveRole(removeId, _timeProvider.GetUtcNow());
 
         // Add new roles
         foreach (var addId in desiredRoleIds.Except(currentRoleIds))
-            user.AddRole(addId);
+            user.AddRole(addId, _timeProvider.GetUtcNow());
     }
 
     private async Task PublishUserSecurityStateChangedAsync(Guid userId, string reason, CancellationToken ct = default)

@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using LHA.MessageBroker;
 using LHA.MessageBroker.Kafka;
+using LHA.MultiTenancy;
 using LHA.UnitOfWork;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -22,6 +23,7 @@ internal sealed class KafkaEventConsumerBackgroundService(
     IOptions<EventBusOptions> options,
     IOptions<KafkaEventBusOptions> kafkaOptions,
     ILogger<KafkaEventConsumerBackgroundService> logger,
+    TimeProvider timeProvider,
     string topic) : BackgroundService
 {
     private readonly EventBusOptions _options = options.Value;
@@ -118,7 +120,7 @@ internal sealed class KafkaEventConsumerBackgroundService(
             EventName = eventName,
             EventVersion = eventVersion > 0 ? eventVersion : 1,
             EventId = ParseGuidHeader(headers, MessageHeaders.CorrelationId.Replace("correlation", "message")) ?? Guid.CreateVersion7(),
-            OccurredAtUtc = DateTimeOffset.UtcNow,
+            OccurredTimeUtc = timeProvider.GetUtcNow(),
             CorrelationId = ParseGuidHeader(headers, MessageHeaders.CorrelationId),
             CausationId = ParseGuidHeader(headers, MessageHeaders.CausationId),
             TenantId = ParseGuidHeader(headers, MessageHeaders.TenantId),
@@ -140,6 +142,9 @@ internal sealed class KafkaEventConsumerBackgroundService(
 
         // Dispatch in a scoped context with an active Unit of Work
         using var scope = scopeFactory.CreateScope();
+        var currentTenant = scope.ServiceProvider.GetRequiredService<ICurrentTenant>();
+        using var tenantScope = currentTenant.Change(metadata.TenantId);
+
         var uowManager = scope.ServiceProvider.GetRequiredService<IUnitOfWorkManager>();
         using var uow = uowManager.Begin();
 

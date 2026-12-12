@@ -23,5 +23,5 @@ public class FailedJobDto
     /// <summary>
     /// Timestamp when the job transitioned to the <c>Failed</c> state.
     /// </summary>
-    public DateTime? FailedAt { get; set; }
+    public DateTime? FailureTime { get; set; }
 }

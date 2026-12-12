@@ -63,7 +63,7 @@ public partial class TimePicker<TValue> : PickerBase<TValue>
 
         // Apply time strictly bounding against `Now` baseline standard cleanly
         var dt = EffectiveConverter.ToDateTime(Value);
-        var baseDate = dt ?? DateTime.Today;
+        var baseDate = dt ?? CurrentDate.Date;
         var newTime = new DateTime(baseDate.Year, baseDate.Month, baseDate.Day, h, State.SelectedMinute, 0);
         
         var newValue = EffectiveConverter.FromDateTime(newTime);

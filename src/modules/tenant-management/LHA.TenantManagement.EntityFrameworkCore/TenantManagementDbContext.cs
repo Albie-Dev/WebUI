@@ -18,13 +18,13 @@ public sealed class TenantManagementDbContext
     : LhaDbContext<TenantManagementDbContext>, IHasEventOutbox, IHasEventInbox
 {
     public DbSet<TenantEntity> Tenants => Set<TenantEntity>();
-    public DbSet<TenantConnectionString> TenantConnectionStrings => Set<TenantConnectionString>();
+    public DbSet<TenantConnectionStringEntity> TenantConnectionStrings => Set<TenantConnectionStringEntity>();
 
     /// <inheritdoc />
-    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<OutboxMessageEntity> OutboxMessages => Set<OutboxMessageEntity>();
 
     /// <inheritdoc />
-    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+    public DbSet<InboxMessageEntity> InboxMessages => Set<InboxMessageEntity>();
 
     public TenantManagementDbContext(DbContextOptions<TenantManagementDbContext> options)
         : base(options)

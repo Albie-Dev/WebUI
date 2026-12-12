@@ -19,9 +19,12 @@ public sealed class InboxMessageInfo
     /// <summary>Consumer group that processed this event.</summary>
     public required string ConsumerGroup { get; init; }
 
+    /// <summary>Tenant that owns this inbox record; null denotes the host.</summary>
+    public Guid? TenantId { get; init; }
+
     /// <summary>UTC time the event was first received.</summary>
-    public required DateTimeOffset ReceivedAtUtc { get; init; }
+    public required DateTimeOffset ReceivedTimeUtc { get; init; }
 
     /// <summary>UTC time processing completed (<c>null</c> = in-progress or failed).</summary>
-    public DateTimeOffset? ProcessedAtUtc { get; set; }
+    public DateTimeOffset? ProcessedTimeUtc { get; set; }
 }

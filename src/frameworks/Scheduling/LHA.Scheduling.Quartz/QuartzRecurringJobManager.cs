@@ -183,8 +183,8 @@ public sealed class QuartzRecurringJobManager : IRecurringJobManager
                 JobType = jobDetail.JobDataMap.GetString(QuartzDataMapKeys.JobTypeName) ?? jobDetail.JobType.FullName ?? "unknown",
                 Queue = null, // Quartz doesn't map directly to queues
                 TimeZoneId = timeZoneId,
-                LastExecutedAt = prevFire,
-                NextExecutionAt = nextFire,
+                LastExecutionTime = prevFire,
+                NextExecutionTime = nextFire,
                 Status = status
             });
         }

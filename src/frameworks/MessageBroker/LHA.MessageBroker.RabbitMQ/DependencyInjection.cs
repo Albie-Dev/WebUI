@@ -24,6 +24,7 @@ public static class DependencyInjection
         Action<RabbitMqOptions> configure)
     {
         services.Configure(configure);
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
 
         // Core infrastructure
         services.TryAddSingleton<RabbitMqConnectionManager>();
@@ -73,7 +74,8 @@ public static class DependencyInjection
                 sp.GetRequiredService<IServiceScopeFactory>(),
                 sp.GetRequiredService<IOptions<RabbitMqOptions>>(),
                 subscription,
-                sp.GetRequiredService<ILogger<RabbitMqConsumerBackgroundService<TPayload>>>());
+                sp.GetRequiredService<ILogger<RabbitMqConsumerBackgroundService<TPayload>>>(),
+                sp.GetRequiredService<TimeProvider>());
         });
 
         return services;

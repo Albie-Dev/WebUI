@@ -357,7 +357,7 @@ namespace GlobalTax.Domain
         public string? Notes { get; set; }
 
         public Guid CreatedByUserId { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreationTime { get; set; }
 
         public bool IsActive { get; set; } = true;
     }
@@ -515,7 +515,7 @@ namespace GlobalTax.Domain
         public string TaxRegistrationNumber { get; set; } = default!;
 
         public TaxIdVerificationStatus VerificationStatus { get; set; }
-        public DateTime? LastVerifiedAt { get; set; }
+        public DateTime? LastVerificationTime { get; set; }
 
         /// <summary>Verification response from VIES / authority API — stored for audit.</summary>
         [MaxLength(2000)]
@@ -669,7 +669,7 @@ namespace GlobalTax.Domain
         [MaxLength(2000)]
         public string? ReasonNarrative { get; set; }
 
-        public DateTime DeterminedAt { get; set; } = DateTime.UtcNow;
+        public DateTime DeterminationTime { get; set; }
 
         /// <summary>Version of the tax engine logic that produced this result. For audit.</summary>
         [Required, MaxLength(20)]
@@ -794,8 +794,8 @@ namespace GlobalTax.Domain
         public decimal NetTaxPayable { get; set; }       // Positive = you owe; Negative = refund
 
         public TaxReturnStatus ReturnStatus { get; set; }
-        public DateTime? SubmittedAt { get; set; }
-        public DateTime? PaidAt { get; set; }
+        public DateTime? SubmissionTime { get; set; }
+        public DateTime? PaymentTime { get; set; }
 
         [MaxLength(200)]
         public string? AuthorityReferenceNumber { get; set; }
@@ -845,7 +845,7 @@ namespace GlobalTax.Domain
         public string? ChangeReason { get; set; }
 
         public Guid ChangedByUserId { get; set; }
-        public DateTime ChangedAt { get; set; } = DateTime.UtcNow;
+        public DateTime ChangeTime { get; set; }
 
         /// <summary>IP address of the request origin — required by some tax authorities.</summary>
         [MaxLength(45)]

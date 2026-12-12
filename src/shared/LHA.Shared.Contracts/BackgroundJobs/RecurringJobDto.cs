@@ -58,11 +58,11 @@ public class RecurringJobDto
     /// <summary>
     /// Timestamp when the recurring job was created, converted to local time.
     /// </summary>
-    private DateTime? _createdAt;
-    public DateTime? CreatedAt
+    private DateTime? _creationTime;
+    public DateTime? CreationTime
     {
-        get => _createdAt?.ToLocalTime();
-        set => _createdAt = value;
+        get => _creationTime?.ToLocalTime();
+        set => _creationTime = value;
     }
 
     /// <summary>

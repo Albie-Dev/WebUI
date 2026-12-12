@@ -12,21 +12,24 @@ namespace LHA.Identity.EntityFrameworkCore;
 /// Eagerly includes sub-entity collections for rich aggregate hydration.
 /// </summary>
 public sealed class EfCoreIdentityUserRepository
-    : EfCoreRepository<IdentityDbContext, IdentityUser, Guid>, IIdentityUserRepository
+    : EfCoreRepository<IdentityDbContext, IdentityUserEntity, Guid>, IIdentityUserRepository
 {
     private readonly ICurrentTenant _currentTenant;
+    private readonly TimeProvider _timeProvider;
     private static readonly string[] SearchColumns = ["UserName", "Email", "Name", "Surname"];
 
     public EfCoreIdentityUserRepository(
         IDbContextProvider<IdentityDbContext> dbContextProvider,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        TimeProvider timeProvider)
         : base(dbContextProvider)
     {
         _currentTenant = currentTenant;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
-    public override async Task<IdentityUser?> FindAsync(Guid id, CancellationToken cancellationToken = default)
+    public override async Task<IdentityUserEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var dbSet = await GetDbSetAsync();
         return await IncludeAll(dbSet)
@@ -38,7 +41,7 @@ public sealed class EfCoreIdentityUserRepository
     }
 
     /// <inheritdoc />
-    public async Task<IdentityUser?> FindByNormalizedUserNameAsync(
+    public async Task<IdentityUserEntity?> FindByNormalizedUserNameAsync(
         string normalizedUserName, CancellationToken cancellationToken)
     {
         var dbSet = await GetDbSetAsync();
@@ -51,7 +54,7 @@ public sealed class EfCoreIdentityUserRepository
     }
 
     /// <inheritdoc />
-    public async Task<IdentityUser?> FindByNormalizedEmailAsync(
+    public async Task<IdentityUserEntity?> FindByNormalizedEmailAsync(
         string normalizedEmail, CancellationToken cancellationToken)
     {
         var dbSet = await GetDbSetAsync();
@@ -64,7 +67,7 @@ public sealed class EfCoreIdentityUserRepository
     }
 
     /// <inheritdoc />
-    public async Task<IdentityUser?> FindByLoginAsync(
+    public async Task<IdentityUserEntity?> FindByLoginAsync(
         string loginProvider, string providerKey, CancellationToken cancellationToken)
     {
         var dbSet = await GetDbSetAsync();
@@ -74,21 +77,22 @@ public sealed class EfCoreIdentityUserRepository
     }
 
     /// <inheritdoc />
-    public async Task<IdentityUser?> FindByTokenAsync(
+    public async Task<IdentityUserEntity?> FindByTokenAsync(
         string loginProvider, string name, string value, CancellationToken cancellationToken)
     {
         var dbSet = await GetDbSetAsync();
+        var now = _timeProvider.GetUtcNow();
         return await IncludeAll(dbSet)
             .Where(u => u.Tokens.Any(t =>
                 t.LoginProvider == loginProvider &&
                 t.Name == name &&
                 t.Value == value &&
-                (t.ExpiresAt == null || t.ExpiresAt > DateTimeOffset.UtcNow)))
+                (t.ExpirationTime == null || t.ExpirationTime > now)))
             .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<IdentityUser>> GetListAsync(
+    public async Task<List<IdentityUserEntity>> GetListAsync(
         PagingParam paging,
         SorterParam? sorter = null,
         string? filter = null,
@@ -129,14 +133,14 @@ public sealed class EfCoreIdentityUserRepository
     public async Task<List<Guid>> GetRoleIdsAsync(Guid userId, CancellationToken cancellationToken)
     {
         var dbContext = await GetDbContextAsync();
-        return await dbContext.Set<IdentityUserRole>()
+        return await dbContext.Set<IdentityUserRoleEntity>()
             .Where(ur => ur.UserId == userId)
             .Select(ur => ur.RoleId)
             .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<IdentityUser>> GetUsersInRoleAsync(
+    public async Task<List<IdentityUserEntity>> GetUsersInRoleAsync(
         Guid roleId, CancellationToken cancellationToken)
     {
         var dbSet = await GetDbSetAsync();
@@ -147,7 +151,7 @@ public sealed class EfCoreIdentityUserRepository
 
     // ─── Helpers ─────────────────────────────────────────────────────
 
-    private static IQueryable<IdentityUser> IncludeAll(IQueryable<IdentityUser> query)
+    private static IQueryable<IdentityUserEntity> IncludeAll(IQueryable<IdentityUserEntity> query)
         => query
             .AsSplitQuery()
             .Include(u => u.Roles)

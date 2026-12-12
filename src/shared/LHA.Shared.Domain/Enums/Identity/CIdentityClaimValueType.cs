@@ -1,7 +1,7 @@
 namespace LHA.Shared.Domain.Identity
 {
     /// <summary>
-    /// Value types for <c>IdentityClaimType</c>.
+    /// Value types for <c>IdentityClaimTypeEntity</c>.
     /// </summary>
     public enum CIdentityClaimValueType
     {

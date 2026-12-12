@@ -7,7 +7,8 @@ namespace LHA.TenantManagement.Application.DomainEventHandlers;
 
 public sealed class TenantCreatedDomainEventHandler(
     IEventBus eventBus,
-    ILogger<TenantCreatedDomainEventHandler> logger)
+    ILogger<TenantCreatedDomainEventHandler> logger,
+    TimeProvider timeProvider)
     : IEventHandler<TenantCreatedDomainEvent>
 {
     public async Task HandleAsync(TenantCreatedDomainEvent @event, EventContext context, CancellationToken cancellationToken = default)
@@ -15,7 +16,7 @@ public sealed class TenantCreatedDomainEventHandler(
         logger.LogInformation("Domain Event: Tenant {TenantId} ({Name}) created.", @event.TenantId, @event.Name);
 
         await eventBus.PublishAsync(
-            new TenantCreatedEto(@event.TenantId, @event.Name, DateTimeOffset.UtcNow),
+            new TenantCreatedEto(@event.TenantId, @event.Name, timeProvider.GetUtcNow()),
             cancellationToken);
     }
 }

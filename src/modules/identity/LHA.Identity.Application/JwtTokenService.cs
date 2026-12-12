@@ -17,11 +17,13 @@ public sealed class JwtTokenService
     public const string RefreshTokenName = "RefreshToken";
 
     private readonly JwtOptions _options;
+    private readonly TimeProvider _timeProvider;
     private readonly JsonWebTokenHandler _handler = new();
 
-    public JwtTokenService(IOptions<JwtOptions> options)
+    public JwtTokenService(IOptions<JwtOptions> options, TimeProvider timeProvider)
     {
         _options = options.Value;
+        _timeProvider = timeProvider;
     }
 
     /// <summary>
@@ -55,7 +57,7 @@ public sealed class JwtTokenService
         if (permissions.Count > 0)
             claims[LhaClaimTypes.Permission] = permissions.ToArray();
 
-        var now = DateTime.UtcNow;
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         var descriptor = new SecurityTokenDescriptor
         {
             Issuer = _options.Issuer,
@@ -80,7 +82,7 @@ public sealed class JwtTokenService
     /// Returns the expiration time for a new refresh token.
     /// </summary>
     public DateTimeOffset GetRefreshTokenExpiration()
-        => DateTimeOffset.UtcNow.AddDays(_options.RefreshTokenExpirationDays);
+        => _timeProvider.GetUtcNow().AddDays(_options.RefreshTokenExpirationDays);
 
     /// <summary>
     /// Access token expiration in seconds (used in API responses).

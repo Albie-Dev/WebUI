@@ -106,7 +106,7 @@ public sealed class HangfireJobScheduler : IJobScheduler
             enqueueAt);
 
         _logger.LogInformation(
-            "Scheduled job [{JobType}] → Hangfire ID [{JobId}] at [{EnqueueAt}]",
+            "Scheduled job [{JobType}] → Hangfire ID [{JobId}] at [{EnqueueTime}]",
             typeof(TJob).Name, jobId, enqueueAt);
 
         return Task.FromResult(jobId);

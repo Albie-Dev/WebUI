@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\LHA.EventBus\LHA.EventBus.csproj" />
     <ProjectReference Include="..\..\MessageBroker\LHA.MessageBroker.RabbitMQ\LHA.MessageBroker.RabbitMQ.csproj" />
+    <ProjectReference Include="..\..\UnitOfWork\LHA.UnitOfWork\LHA.UnitOfWork.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

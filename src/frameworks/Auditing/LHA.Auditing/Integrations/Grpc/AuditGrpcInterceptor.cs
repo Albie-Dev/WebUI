@@ -24,15 +24,18 @@ public sealed class AuditGrpcInterceptor : Interceptor
     private readonly IAuditLogCollector _collector;
     private readonly ICurrentUser _currentUser;
     private readonly ILogger<AuditGrpcInterceptor> _logger;
+    private readonly TimeProvider _timeProvider;
 
     public AuditGrpcInterceptor(
         IAuditLogCollector collector,
         ICurrentUser currentUser,
-        ILogger<AuditGrpcInterceptor> logger)
+        ILogger<AuditGrpcInterceptor> logger,
+        TimeProvider timeProvider)
     {
         _collector = collector;
         _currentUser = currentUser;
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     public override async Task<TResponse> UnaryServerHandler<TRequest, TResponse>(
@@ -177,7 +180,7 @@ public sealed class AuditGrpcInterceptor : Interceptor
     {
         return new AuditLogRecord
         {
-            Timestamp = DateTimeOffset.UtcNow,
+            Timestamp = _timeProvider.GetUtcNow(),
             ActionType = AuditActionType.GrpcCall,
             RequestType = CRequestType.Grpc,
             ActionName = context.Method,

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LHA.MultiTenancy;
 using LHA.MessageBroker;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -25,6 +26,8 @@ internal sealed class RabbitMqEventBus : IEventBus
     private readonly RabbitMqEventBusOptions _rmqOptions;
     private readonly IOutboxStore _outboxStore;
     private readonly ILogger<RabbitMqEventBus> _logger;
+    private readonly TimeProvider _timeProvider;
+    private readonly ICurrentTenant _currentTenant;
 
     public RabbitMqEventBus(
         IMessagePublisher publisher,
@@ -33,6 +36,8 @@ internal sealed class RabbitMqEventBus : IEventBus
         IOptions<EventBusOptions> options,
         IOptions<RabbitMqEventBusOptions> rmqOptions,
         IOutboxStore outboxStore,
+        TimeProvider timeProvider,
+        ICurrentTenant currentTenant,
         ILogger<RabbitMqEventBus>? logger = null)
     {
         _publisher = publisher;
@@ -41,6 +46,8 @@ internal sealed class RabbitMqEventBus : IEventBus
         _options = options.Value;
         _rmqOptions = rmqOptions.Value;
         _outboxStore = outboxStore;
+        _timeProvider = timeProvider;
+        _currentTenant = currentTenant;
         _logger = logger ?? NullLogger<RabbitMqEventBus>.Instance;
     }
 
@@ -52,6 +59,8 @@ internal sealed class RabbitMqEventBus : IEventBus
         where TEvent : class
     {
         ArgumentNullException.ThrowIfNull(@event);
+        if (@event is IntegrationEvent integrationEvent)
+            integrationEvent.EnsureOccurredTimeUtc(_timeProvider.GetUtcNow());
 
         var eventName = _nameResolver.GetName(typeof(TEvent));
         var eventVersion = _nameResolver.GetVersion(typeof(TEvent));
@@ -97,7 +106,7 @@ internal sealed class RabbitMqEventBus : IEventBus
             Source = metadata.Source,
             SchemaVersion = metadata.EventVersion.ToString(),
             RoutingKey = routingKey,
-            Timestamp = metadata.OccurredAtUtc,
+            Timestamp = metadata.OccurredTimeUtc,
             Metadata = new Dictionary<string, string>
             {
                 ["x-event-name"] = metadata.EventName,
@@ -138,7 +147,8 @@ internal sealed class RabbitMqEventBus : IEventBus
             EventVersion = metadata.EventVersion,
             Payload = payload,
             Metadata = metadata,
-            CreatedAtUtc = DateTimeOffset.UtcNow,
+            TenantId = metadata.TenantId,
+            CreationTimeUtc = _timeProvider.GetUtcNow(),
             PartitionKey = options.PartitionKey ?? metadata.PartitionKey
         }, ct);
 
@@ -153,10 +163,10 @@ internal sealed class RabbitMqEventBus : IEventBus
             EventName = eventName,
             EventVersion = eventVersion,
             EventId = ie?.EventId ?? Guid.CreateVersion7(),
-            OccurredAtUtc = ie?.OccurredAtUtc ?? DateTimeOffset.UtcNow,
+            OccurredTimeUtc = ie?.OccurredTimeUtc ?? _timeProvider.GetUtcNow(),
             CorrelationId = options.CorrelationId ?? ie?.CorrelationId,
             CausationId = options.CausationId ?? ie?.CausationId,
-            TenantId = ie?.TenantId,
+            TenantId = ie?.TenantId ?? _currentTenant.Id,
             PartitionKey = options.PartitionKey ?? ie?.PartitionKey,
             Region = options.TargetRegion ?? ie?.Region ?? _options.CurrentRegion,
             Source = ie?.Source ?? _options.ApplicationName,

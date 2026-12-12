@@ -8,7 +8,9 @@ namespace LHA.EntityFrameworkCore;
 /// <see cref="DbContext"/> implementing <see cref="IHasEventInbox"/>.
 /// </summary>
 /// <typeparam name="TDbContext">A DbContext type that implements <see cref="IHasEventInbox"/>.</typeparam>
-public sealed class EfCoreInboxStore<TDbContext>(IDbContextProvider<TDbContext> dbContextProvider)
+public sealed class EfCoreInboxStore<TDbContext>(
+    IDbContextProvider<TDbContext> dbContextProvider,
+    TimeProvider timeProvider)
     : IInboxStore
     where TDbContext : DbContext, IHasEventInbox
 {
@@ -39,7 +41,7 @@ public sealed class EfCoreInboxStore<TDbContext>(IDbContextProvider<TDbContext> 
         ArgumentNullException.ThrowIfNull(message);
 
         var inbox = await GetInboxContextAsync();
-        var entity = InboxMessage.FromInfo(message);
+        var entity = InboxMessageEntity.FromInfo(message);
 
         // Add to tracker — SaveChanges is called by the Unit of Work.
         await inbox.InboxMessages.AddAsync(entity, cancellationToken);
@@ -52,7 +54,7 @@ public sealed class EfCoreInboxStore<TDbContext>(IDbContextProvider<TDbContext> 
         CancellationToken cancellationToken = default)
     {
         var inbox = await GetInboxContextAsync();
-        var now = TimeProvider.System.GetUtcNow();
+        var now = timeProvider.GetUtcNow();
 
         var message = await inbox.InboxMessages
             .FirstOrDefaultAsync(
@@ -61,7 +63,7 @@ public sealed class EfCoreInboxStore<TDbContext>(IDbContextProvider<TDbContext> 
 
         if (message is not null)
         {
-            message.ProcessedAtUtc = now;
+            message.ProcessedTimeUtc = now;
         }
     }
 
@@ -70,22 +72,24 @@ public sealed class EfCoreInboxStore<TDbContext>(IDbContextProvider<TDbContext> 
     {
         const int batchSize = 500;
         var inbox = await GetInboxContextAsync();
-        var dbContext = (DbContext)(object)inbox;
-        var cutoff = TimeProvider.System.GetUtcNow() - retentionPeriod;
+        var cutoff = timeProvider.GetUtcNow() - retentionPeriod;
 
         int deleted;
         do
         {
-            var batch = await inbox.InboxMessages
-                .Where(m => m.ProcessedAtUtc != null && m.ProcessedAtUtc < cutoff)
+            var batchIds = await inbox.InboxMessages
+                .Where(m => m.ProcessedTimeUtc != null && m.ProcessedTimeUtc < cutoff)
+                .OrderBy(m => m.CreationTime)
+                .Select(m => m.Id)
                 .Take(batchSize)
                 .ToListAsync(cancellationToken);
 
-            deleted = batch.Count;
+            deleted = batchIds.Count;
             if (deleted > 0)
             {
-                dbContext.RemoveRange(batch);
-                await dbContext.SaveChangesAsync(cancellationToken);
+                await inbox.InboxMessages
+                    .Where(m => batchIds.Contains(m.Id))
+                    .ExecuteDeleteAsync(cancellationToken);
             }
         } while (deleted == batchSize && !cancellationToken.IsCancellationRequested);
     }

@@ -10,4 +10,4 @@ public record UserPreferenceDto(
     QuietHoursDto? QuietHours,
     string Timezone,
     string Locale,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset LastModificationTime);

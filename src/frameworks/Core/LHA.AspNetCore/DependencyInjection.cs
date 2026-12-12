@@ -2,6 +2,7 @@ using LHA.AspNetCore.Authorization;
 using LHA.AspNetCore.Security;
 using LHA.Auditing;
 using LHA.Core.Users;
+using LHA.Core.Time;
 using LHA.Localization;
 using LHA.Shared.Domain;
 using Microsoft.AspNetCore.Authorization;
@@ -68,6 +69,7 @@ public static class LhaAspNetCoreServiceCollectionExtensions
     {
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails(); // fallback; won't be used since our handler returns true
+        services.AddLHATimeProvider();
 
         // Ensure HttpContext is available for client info extraction
         services.AddHttpContextAccessor();

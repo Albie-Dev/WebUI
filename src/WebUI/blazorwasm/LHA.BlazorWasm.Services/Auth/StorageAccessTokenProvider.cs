@@ -17,6 +17,7 @@ public class StorageAccessTokenProvider : IAccessTokenProvider
     private readonly ILocalStorageService _localStorage;
     private readonly AuthTokenCache _cache;
     private readonly IServiceProvider _serviceProvider;
+    private readonly TimeProvider _timeProvider;
     private static readonly SemaphoreSlim _semaphore = new SemaphoreSlim(1, 1);
     private const string AuthStorageKey = "auth_result";
     private const int RefreshThresholdSeconds = 60;
@@ -24,11 +25,13 @@ public class StorageAccessTokenProvider : IAccessTokenProvider
     public StorageAccessTokenProvider(
         ILocalStorageService localStorage,
         AuthTokenCache cache,
-        IServiceProvider serviceProvider)
+        IServiceProvider serviceProvider,
+        TimeProvider timeProvider)
     {
         _localStorage = localStorage;
         _cache = cache;
         _serviceProvider = serviceProvider;
+        _timeProvider = timeProvider;
     }
 
     public async ValueTask<string?> GetTokenAsync(CancellationToken cancellationToken = default)
@@ -36,8 +39,8 @@ public class StorageAccessTokenProvider : IAccessTokenProvider
         // 1. Check if we need to refresh or initialize
         bool needsInitialization = !_cache.IsInitialized;
         bool needsRefresh = _cache.IsInitialized &&
-                            _cache.ExpiresAt.HasValue &&
-                            _cache.ExpiresAt.Value <= DateTimeOffset.UtcNow.AddSeconds(RefreshThresholdSeconds);
+                            _cache.ExpirationTime.HasValue &&
+                            _cache.ExpirationTime.Value <= _timeProvider.GetUtcNow().AddSeconds(RefreshThresholdSeconds);
 
         if (!needsInitialization && !needsRefresh)
         {
@@ -49,7 +52,7 @@ public class StorageAccessTokenProvider : IAccessTokenProvider
         {
             // Re-check after acquiring semaphore
             if (_cache.IsInitialized &&
-                (!_cache.ExpiresAt.HasValue || _cache.ExpiresAt.Value > DateTimeOffset.UtcNow.AddSeconds(RefreshThresholdSeconds)))
+                (!_cache.ExpirationTime.HasValue || _cache.ExpirationTime.Value > _timeProvider.GetUtcNow().AddSeconds(RefreshThresholdSeconds)))
             {
                 return _cache.AccessToken;
             }
@@ -71,7 +74,7 @@ public class StorageAccessTokenProvider : IAccessTokenProvider
                 _cache.SetToken(authResult.AccessToken, authResult.RefreshToken, authResult.ExpiresIn);
 
                 // If the loaded token is also expired, try to refresh it
-                if (_cache.ExpiresAt.HasValue && _cache.ExpiresAt.Value <= DateTimeOffset.UtcNow.AddSeconds(RefreshThresholdSeconds))
+                if (_cache.ExpirationTime.HasValue && _cache.ExpirationTime.Value <= _timeProvider.GetUtcNow().AddSeconds(RefreshThresholdSeconds))
                 {
                     if (!string.IsNullOrEmpty(_cache.RefreshToken))
                     {

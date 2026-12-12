@@ -7,10 +7,10 @@ public record SendBulkNotificationMessage(
     List<BulkNotificationItem> Items,
     Guid? TemplateId,
     Dictionary<string, object> TemplateVariables,
-    DateTimeOffset? ExpiresAt,
+    DateTimeOffset? ExpirationTime,
     CNotificationChannel PrimaryChannel,
     string? CorrelationId,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreationTime);
 
 public record BulkNotificationItem(
     Guid RecipientId,

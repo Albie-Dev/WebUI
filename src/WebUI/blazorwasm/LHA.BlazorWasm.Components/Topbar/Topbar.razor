@@ -11,7 +11,7 @@
         else
         {
             <div class="topbar-group">
-                <a href="/" class="topbar-logo" aria-label="Go to homepage">
+                <a href="/" class="topbar-logo" aria-label="@L("Topbar.GoHome")">
                     <div class="logo-icon">
                         @if (!string.IsNullOrEmpty(LogoSvg))
                         {
@@ -39,7 +39,7 @@
         else
         {
             <div class="topbar-search-wrapper">
-                <button class="search-trigger" @onclick="OpenCommandPalette" aria-label="Open Search">
+                <button class="search-trigger" @onclick="OpenCommandPalette" aria-label="@L("Topbar.OpenSearch")">
                     <span class="search-trigger-content">
                         <i class="bi bi-search"></i>
                         <span class="search-placeholder">@L("Topbar.SearchPlaceholder")</span>
@@ -84,7 +84,7 @@
                         }
                     </div>
 
-                    <button class="icon-button mobile-search-button" @onclick="OpenCommandPalette" aria-label="Open search">
+                    <button class="icon-button mobile-search-button" @onclick="OpenCommandPalette" aria-label="@L("Topbar.OpenSearch")">
                         <i class="bi bi-search"></i>
                     </button>
 
@@ -113,8 +113,8 @@
                                     }
                                 </div>
                                 <div class="user-info-text">
-                                    <span class="user-name">@(TopbarService.State.User?.DisplayName ?? "Guest")</span>
-                                    <span class="user-role">@(TopbarService.State.User?.Role ?? "Anonymous")</span>
+                                    <span class="user-name">@(TopbarService.State.User?.DisplayName ?? L("Topbar.Guest"))</span>
+                                    <span class="user-role">@(TopbarService.State.User?.Role ?? L("Topbar.Anonymous"))</span>
                                 </div>
                                 <i class="bi bi-chevron-down dropdown-arrow"></i>
                             </div>
@@ -123,8 +123,8 @@
                             <div class="topbar-dropdown profile-menu @(_isProfileOpen ? "show" : "")" @onclick:stopPropagation>
                                 <div class="dropdown-header mobile-only">
                                     <div class="mobile-user-details">
-                                        <span class="user-name">@(TopbarService.State.User?.DisplayName ?? "Guest")</span>
-                                        <span class="user-role">@(TopbarService.State.User?.Role ?? "Anonymous")</span>
+                                        <span class="user-name">@(TopbarService.State.User?.DisplayName ?? L("Topbar.Guest"))</span>
+                                        <span class="user-role">@(TopbarService.State.User?.Role ?? L("Topbar.Anonymous"))</span>
                                     </div>
                                 </div>
 
@@ -132,7 +132,7 @@
                                 @if (TopbarService.State.DynamicItems.Any())
                                 {
                                     <div class="dropdown-section mobile-only">
-                                        <div class="dropdown-subtitle">Actions</div>
+                                        <div class="dropdown-subtitle">@L("Topbar.Actions")</div>
                                         @foreach (var item in TopbarService.State.DynamicItems)
                                         {
                                             <div class="dropdown-item">
@@ -145,18 +145,18 @@
 
                                 <div class="dropdown-item" @onclick='(() => Navigation.NavigateTo("/profile"))'>
                                     <i class="bi bi-person"></i>
-                                    <span>Profile</span>
+                                    <span>@L("Topbar.Profile")</span>
                                 </div>
                                 <div class="dropdown-item" @onclick='(() => Navigation.NavigateTo("/settings"))'>
                                     <i class="bi bi-gear"></i>
-                                    <span>Settings</span>
+                                    <span>@L("Topbar.Settings")</span>
                                 </div>
                                 <div class="dropdown-divider"></div>
                                 @* Mobile only actions in profile menu *@
-                                <div class="dropdown-subtitle mobile-only">Appearance</div>
+                                <div class="dropdown-subtitle mobile-only">@L("Topbar.Appearance")</div>
                                 <div class="dropdown-item mobile-only" @onclick:stopPropagation>
                                     <ThemeSwitch Variant="CThemeSwitchVariant.Toggle" />
-                                    <span>Dark Mode</span>
+                                    <span>@L("Theme.DarkMode")</span>
                                 </div>
                                 <div class="dropdown-item mobile-only" @onclick:stopPropagation>
                                     <LanguageSelector Mode="LHA.BlazorWasm.Services.Localization.CLanguageSelectorMode.Dropdown"
@@ -166,7 +166,7 @@
 
                                 <div class="dropdown-item logout" @onclick="HandleLogout">
                                     <i class="bi bi-box-arrow-right"></i>
-                                    <span>Logout</span>
+                                    <span>@L("Topbar.Logout")</span>
                                 </div>
                             </div>
                         </div>
@@ -182,4 +182,3 @@
     {
         <div class="topbar-backdrop" @onclick="CloseDropdowns"></div>
     }
-

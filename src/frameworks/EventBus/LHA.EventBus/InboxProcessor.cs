@@ -17,14 +17,17 @@ public sealed class InboxProcessor
     private readonly IInboxStore _inboxStore;
     private readonly EventBusOptions _options;
     private readonly ILogger<InboxProcessor> _logger;
+    private readonly TimeProvider _timeProvider;
 
     public InboxProcessor(
         IInboxStore inboxStore,
         IOptions<EventBusOptions> options,
+        TimeProvider timeProvider,
         ILogger<InboxProcessor>? logger = null)
     {
         _inboxStore = inboxStore;
         _options = options.Value;
+        _timeProvider = timeProvider;
         _logger = logger ?? NullLogger<InboxProcessor>.Instance;
     }
 
@@ -52,7 +55,8 @@ public sealed class InboxProcessor
             EventId = metadata.EventId,
             EventName = metadata.EventName,
             ConsumerGroup = _options.ConsumerGroup,
-            ReceivedAtUtc = DateTimeOffset.UtcNow
+            TenantId = metadata.TenantId,
+            ReceivedTimeUtc = _timeProvider.GetUtcNow()
         }, cancellationToken);
 
         return true;

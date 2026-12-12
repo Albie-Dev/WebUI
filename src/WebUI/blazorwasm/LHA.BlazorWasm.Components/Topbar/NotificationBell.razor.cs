@@ -5,6 +5,7 @@ namespace LHA.BlazorWasm.Components.Topbar;
 public partial class NotificationBell : LHAComponentBase
 {
     [Inject] public ITopbarService TopbarService { get; set; } = default!;
+    [Inject] public TimeProvider TimeProvider { get; set; } = default!;
 
     [Parameter] public int Count { get; set; }
 
@@ -40,13 +41,13 @@ public partial class NotificationBell : LHAComponentBase
 
     private string GetTimeAgo(DateTime dateTime)
     {
-        var span = DateTime.Now - dateTime;
-        if (span.TotalDays > 365) return $"{(int)(span.TotalDays / 365)}y ago";
-        if (span.TotalDays > 30) return $"{(int)(span.TotalDays / 30)}mo ago";
-        if (span.TotalDays > 7) return $"{(int)(span.TotalDays / 7)}w ago";
-        if (span.TotalDays > 1) return $"{(int)span.TotalDays}d ago";
-        if (span.TotalHours > 1) return $"{(int)span.TotalHours}h ago";
-        if (span.TotalMinutes > 1) return $"{(int)span.TotalMinutes}m ago";
-        return "Just now";
+        var span = TimeProvider.GetLocalNow().DateTime - dateTime;
+        if (span.TotalDays > 365) return L("Notifications.YearsAgo", (int)(span.TotalDays / 365));
+        if (span.TotalDays > 30) return L("Notifications.MonthsAgo", (int)(span.TotalDays / 30));
+        if (span.TotalDays > 7) return L("Notifications.WeeksAgo", (int)(span.TotalDays / 7));
+        if (span.TotalDays > 1) return L("Notifications.DaysAgo", (int)span.TotalDays);
+        if (span.TotalHours > 1) return L("Notifications.HoursAgo", (int)span.TotalHours);
+        if (span.TotalMinutes > 1) return L("Notifications.MinutesAgo", (int)span.TotalMinutes);
+        return L("Notifications.JustNow");
     }
 }

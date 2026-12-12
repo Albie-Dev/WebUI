@@ -8,7 +8,8 @@ namespace LHA.Identity.BackgroundWorker;
 /// </summary>
 public sealed class ExpiredTokenCleanupWorker(
     IServiceScopeFactory scopeFactory,
-    ILogger<ExpiredTokenCleanupWorker> logger) : BackgroundService
+    ILogger<ExpiredTokenCleanupWorker> logger,
+    TimeProvider timeProvider) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromHours(1);
 
@@ -36,9 +37,9 @@ public sealed class ExpiredTokenCleanupWorker(
         await using var scope = scopeFactory.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
 
-        var now = DateTimeOffset.UtcNow;
+        var now = timeProvider.GetUtcNow();
         var deleted = await dbContext.UserTokens
-            .Where(t => t.ExpiresAt != null && t.ExpiresAt < now)
+            .Where(t => t.ExpirationTime != null && t.ExpirationTime < now)
             .ExecuteDeleteAsync(ct);
 
         if (deleted > 0)
@@ -51,7 +52,8 @@ public sealed class ExpiredTokenCleanupWorker(
 /// </summary>
 public sealed class SecurityLogCleanupWorker(
     IServiceScopeFactory scopeFactory,
-    ILogger<SecurityLogCleanupWorker> logger) : BackgroundService
+    ILogger<SecurityLogCleanupWorker> logger,
+    TimeProvider timeProvider) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromHours(12);
     private static readonly TimeSpan RetentionPeriod = TimeSpan.FromDays(90);
@@ -82,7 +84,7 @@ public sealed class SecurityLogCleanupWorker(
         await using var scope = scopeFactory.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
 
-        var cutoff = DateTimeOffset.UtcNow - RetentionPeriod;
+        var cutoff = timeProvider.GetUtcNow() - RetentionPeriod;
         var deleted = await dbContext.SecurityLogs
             .Where(sl => sl.CreationTime < cutoff)
             .ExecuteDeleteAsync(ct);

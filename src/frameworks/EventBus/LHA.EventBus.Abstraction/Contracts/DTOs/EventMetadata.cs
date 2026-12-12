@@ -16,7 +16,7 @@ public sealed record EventMetadata
     public Guid EventId { get; init; }
 
     /// <summary>UTC instant when the event occurred.</summary>
-    public DateTimeOffset OccurredAtUtc { get; init; }
+    public DateTimeOffset OccurredTimeUtc { get; init; }
 
     /// <summary>End-to-end correlation identifier.</summary>
     public Guid? CorrelationId { get; init; }
@@ -52,7 +52,7 @@ public sealed record EventMetadata
             EventName = eventName,
             EventVersion = @event.Version,
             EventId = @event.EventId,
-            OccurredAtUtc = @event.OccurredAtUtc,
+            OccurredTimeUtc = @event.OccurredTimeUtc,
             CorrelationId = @event.CorrelationId,
             CausationId = @event.CausationId,
             TenantId = @event.TenantId,

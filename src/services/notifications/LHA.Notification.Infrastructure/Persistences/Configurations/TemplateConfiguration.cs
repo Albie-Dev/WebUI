@@ -89,7 +89,7 @@ public sealed class TemplateConfiguration : IEntityTypeConfiguration<TemplateEnt
                 .HasMaxLength(NotificationDbConsts.MaxBodyLength);
 
             version.Property(v => v.IsDefault).IsRequired().HasDefaultValue(false);
-            version.Property(v => v.CreatedAt).IsRequired();
+            version.Property(v => v.CreationTime).IsRequired();
 
             version.OwnsMany(v => v.Variables, variable =>
             {

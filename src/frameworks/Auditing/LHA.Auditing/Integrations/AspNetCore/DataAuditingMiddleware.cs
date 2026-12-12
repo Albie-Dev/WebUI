@@ -15,7 +15,7 @@ internal sealed class DataAuditingMiddleware(RequestDelegate next)
 {
     private readonly RequestDelegate _next = next;
 
-    public async Task InvokeAsync(HttpContext context)
+    public async Task InvokeAsync(HttpContext context, TimeProvider timeProvider)
     {
         var auditingManager = context.RequestServices.GetService<IAuditingManager>();
         if (auditingManager is null)
@@ -42,7 +42,7 @@ internal sealed class DataAuditingMiddleware(RequestDelegate next)
             log.UserId = currentUser?.Id;
             log.UserName = currentUser?.UserName;
             log.TenantId = currentUser?.TenantId;
-            log.ExecutionTime = DateTimeOffset.UtcNow;
+            log.ExecutionTime = timeProvider.GetUtcNow();
             log.Url = context.Request.Path + context.Request.QueryString;
             log.HttpMethod = context.Request.Method;
             log.RequestType = AuditRequestClassifier.DetectHttpRequestType(context.Request);

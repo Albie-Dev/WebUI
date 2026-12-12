@@ -9,7 +9,7 @@ namespace LHA.Identity.EntityFrameworkCore;
 /// EF Core implementation of <see cref="IIdentityClaimTypeRepository"/>.
 /// </summary>
 public sealed class EfCoreIdentityClaimTypeRepository
-    : EfCoreRepository<IdentityDbContext, IdentityClaimType, Guid>, IIdentityClaimTypeRepository
+    : EfCoreRepository<IdentityDbContext, IdentityClaimTypeEntity, Guid>, IIdentityClaimTypeRepository
 {
     private static readonly string[] SearchColumns = ["Name", "Description"];
 
@@ -27,7 +27,7 @@ public sealed class EfCoreIdentityClaimTypeRepository
     }
 
     /// <inheritdoc />
-    public async Task<List<IdentityClaimType>> GetListAsync(
+    public async Task<List<IdentityClaimTypeEntity>> GetListAsync(
         PagingParam paging, SorterParam? sorter = null,
         string? filter = null,
         CancellationToken cancellationToken = default)

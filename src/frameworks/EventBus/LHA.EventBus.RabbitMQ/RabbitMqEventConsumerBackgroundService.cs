@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json;
 using LHA.MessageBroker;
 using LHA.MessageBroker.RabbitMQ;
+using LHA.MultiTenancy;
+using LHA.UnitOfWork;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -22,7 +24,8 @@ internal sealed class RabbitMqEventConsumerBackgroundService(
     IEventNameResolver nameResolver,
     IOptions<EventBusOptions> options,
     IOptions<RabbitMqEventBusOptions> rmqOptions,
-    ILogger<RabbitMqEventConsumerBackgroundService> logger) : BackgroundService
+    ILogger<RabbitMqEventConsumerBackgroundService> logger,
+    TimeProvider timeProvider) : BackgroundService
 {
     private readonly EventBusOptions _options = options.Value;
     private readonly RabbitMqEventBusOptions _rmqOptions = rmqOptions.Value;
@@ -133,7 +136,7 @@ internal sealed class RabbitMqEventConsumerBackgroundService(
             EventName = eventName,
             EventVersion = eventVersion > 0 ? eventVersion : 1,
             EventId = Guid.TryParse(ea.BasicProperties?.MessageId, out var mid) ? mid : Guid.CreateVersion7(),
-            OccurredAtUtc = DateTimeOffset.UtcNow,
+            OccurredTimeUtc = timeProvider.GetUtcNow(),
             CorrelationId = Guid.TryParse(ea.BasicProperties?.CorrelationId, out var cid) ? cid : null,
             TenantId = ParseGuidHeader(headers, MessageHeaders.TenantId),
             CausationId = ParseGuidHeader(headers, MessageHeaders.CausationId),
@@ -153,6 +156,10 @@ internal sealed class RabbitMqEventConsumerBackgroundService(
         }
 
         using var scope = scopeFactory.CreateScope();
+        var currentTenant = scope.ServiceProvider.GetRequiredService<ICurrentTenant>();
+        using var tenantScope = currentTenant.Change(metadata.TenantId);
+        var uowManager = scope.ServiceProvider.GetRequiredService<IUnitOfWorkManager>();
+        await using var uow = uowManager.Begin();
 
         // Inbox deduplication
         if (_options.EnableInbox)
@@ -175,6 +182,8 @@ internal sealed class RabbitMqEventConsumerBackgroundService(
         {
             await DispatchToHandlersAsync(scope.ServiceProvider, @event, eventType, metadata, ct);
         }
+
+        await uow.CompleteAsync(ct);
     }
 
     private static async Task DispatchToHandlersAsync(

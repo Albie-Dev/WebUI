@@ -38,6 +38,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
     private readonly IStringLocalizer<IdentityResource> L;
     private readonly IUserTenantIndexRepository _userTenantIndexRepository;
     private readonly ISecurityVersionManager _securityVersionManager;
+    private readonly TimeProvider _timeProvider;
     
 
     public const string SystemSuperAdminRole = CurrentUserDefaults.SystemSuperAdminRoleName;
@@ -61,7 +62,8 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
         ICurrentTenant currentTenant,
         IStringLocalizer<IdentityResource> l,
         IUserTenantIndexRepository userTenantIndexRepository,
-        ISecurityVersionManager securityVersionManager)
+        ISecurityVersionManager securityVersionManager,
+        TimeProvider timeProvider)
     {
         _userRepository = userRepository;
         _roleRepository = roleRepository;
@@ -80,6 +82,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
         _currentTenant = currentTenant;
         _userTenantIndexRepository = userTenantIndexRepository;
         _securityVersionManager = securityVersionManager;
+        _timeProvider = timeProvider;
         L = l;
     }
 
@@ -117,7 +120,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
                 input.UserNameOrEmail, "InvalidUserNameOrEmail")
             {
                 TenantId = null,
-                OccurredAtUtc = DateTimeOffset.UtcNow,
+                OccurredTimeUtc = _timeProvider.GetUtcNow(),
                 Version = 1
             }, ct);
 
@@ -134,7 +137,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
         }
 
         // Check lockout
-        if (user.IsLockedOut)
+        if (user.IsLockedOutAt(_timeProvider.GetUtcNow()))
         {
             await RecordSecurityLogAsync("Login", IdentitySecurityLogActionConsts.LoginLockedout,
                 user.Id, user.UserName, ct);
@@ -153,7 +156,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
                 input.UserNameOrEmail, "InvalidPassword")
             {
                 TenantId = user.TenantId,
-                OccurredAtUtc = DateTimeOffset.UtcNow,
+                OccurredTimeUtc = _timeProvider.GetUtcNow(),
                 Version = 1
             }, ct);
 
@@ -179,7 +182,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
             var refreshExpiry = _jwtTokenService.GetRefreshTokenExpiration();
 
             user.SetToken(JwtTokenService.RefreshTokenProvider, JwtTokenService.RefreshTokenName,
-                refreshToken, refreshExpiry);
+                refreshToken, refreshExpiry, _timeProvider.GetUtcNow());
 
             await _userRepository.UpdateAsync(user);
             await RecordSecurityLogAsync("Login", IdentitySecurityLogActionConsts.LoginSucceeded,
@@ -188,7 +191,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
                 user.Id, user.UserName)
             {
                 TenantId = user.TenantId,
-                OccurredAtUtc = DateTimeOffset.UtcNow,
+                OccurredTimeUtc = _timeProvider.GetUtcNow(),
                 Version = 1
             }, ct);
 
@@ -243,7 +246,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
         var refreshExpiryFinal = _jwtTokenService.GetRefreshTokenExpiration();
 
         user.SetToken(JwtTokenService.RefreshTokenProvider, JwtTokenService.RefreshTokenName,
-            refreshTokenFinal, refreshExpiryFinal);
+            refreshTokenFinal, refreshExpiryFinal, _timeProvider.GetUtcNow());
 
         await _userRepository.UpdateAsync(user);
 
@@ -253,7 +256,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
             user.Id, user.UserName)
         {
             TenantId = targetTenantId,
-            OccurredAtUtc = DateTimeOffset.UtcNow,
+            OccurredTimeUtc = _timeProvider.GetUtcNow(),
         }, ct);
 
         await uow.CompleteAsync();
@@ -281,7 +284,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
         var normalizedRoleName = _lookupNormalizer.NormalizeName(TenantAdminRole);
         var role = await _roleRepository.FindByNormalizedNameAsync(normalizedRoleName, ct);
 
-        List<IdentityPermissionGrant> hostRoleGrants = [];
+        List<IdentityPermissionGrantEntity> hostRoleGrants = [];
         if (role is not null)
         {
             hostRoleGrants = await _permissionGrantRepository
@@ -289,7 +292,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
         }
 
         // 2. Change ambient context to the new tenant so EF uses its connection settings
-        IdentityUser? identityUser = null;
+        IdentityUserEntity? identityUser = null;
         using (_currentTenant.Change(tenantId))
         {
             await using (var uow = _uowManager.Begin(new UnitOfWorkOptions { IsTransactional = true }, requiresNew: true))
@@ -322,7 +325,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
 
                 if (assignedRoleId.HasValue)
                 {
-                    identityUser.AddRole(assignedRoleId.Value);
+                    identityUser.AddRole(assignedRoleId.Value, _timeProvider.GetUtcNow());
                 }
 
                 await _userRepository.InsertAsync(identityUser, ct);
@@ -336,7 +339,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
                         var exists = await _permissionGrantRepository.FindAsync(grant.Name, "R", newRoleKey, ct);
                         if (exists is null)
                             await _permissionGrantRepository.InsertAsync(
-                                new IdentityPermissionGrant(
+                                new IdentityPermissionGrantEntity(
                                     Guid.CreateVersion7(), grant.Name, "R", newRoleKey,
                                     tenantId: tenantId, isGranted: grant.IsGranted), ct);
                     }
@@ -348,16 +351,17 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
             // 5. Add user to the tenant host.
             if (identityUser is null)
             {
-                throw new InvalidOperationException("IdentityUser is null after creation");
+                throw new InvalidOperationException("IdentityUserEntity is null after creation");
             }
 
             using (_currentTenant.Change(null, null))
             {
                 // Add user to the tenant
                 var userTenantIndex = await _userTenantIndexRepository.InsertAsync(
-                    new IdentityUserTenantIndex(normalizedEmail: identityUser.NormalizedEmail,
+                    new IdentityUserTenantIndexEntity(normalizedEmail: identityUser.NormalizedEmail,
                         normalizedUserName: identityUser.NormalizedUserName,
-                        userId: identityUser.Id, tenantId: tenantId), ct);
+                        userId: identityUser.Id, tenantId: tenantId,
+                        creationTime: _timeProvider.GetUtcNow()), ct);
 
                 if (userTenantIndex is null)
                 {
@@ -395,7 +399,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
             user.Id, user.UserName, user.Email, user.CreationTime)
         {
             TenantId = user.TenantId,
-            OccurredAtUtc = DateTimeOffset.UtcNow,
+            OccurredTimeUtc = _timeProvider.GetUtcNow(),
             Version = 1
         }, ct);
 
@@ -444,7 +448,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
         var refreshExpiry = _jwtTokenService.GetRefreshTokenExpiration();
 
         user.SetToken(JwtTokenService.RefreshTokenProvider, JwtTokenService.RefreshTokenName,
-            refreshToken, refreshExpiry);
+            refreshToken, refreshExpiry, _timeProvider.GetUtcNow());
 
         await _userRepository.UpdateAsync(user);
         await uow.CompleteAsync();
@@ -480,7 +484,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
 
     // ─── Helpers ─────────────────────────────────────────────────────
 
-    private async Task<List<UserTenantDto>> GetUserTenantsAsync(IdentityUser user, CancellationToken ct)
+    private async Task<List<UserTenantDto>> GetUserTenantsAsync(IdentityUserEntity user, CancellationToken ct)
     {
         var tenantIds = user.Roles
             .Where(r => r.TenantId != null)
@@ -498,7 +502,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
         });
     }
 
-    private async Task<IdentityUser?> FindUserByLoginAsync(string userNameOrEmail, CancellationToken ct)
+    private async Task<IdentityUserEntity?> FindUserByLoginAsync(string userNameOrEmail, CancellationToken ct)
     {
         var normalized = _lookupNormalizer.NormalizeName(userNameOrEmail);
 
@@ -513,7 +517,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
     }
 
     private async Task<(List<Guid> Ids, List<string> Names)> GetRolesAsync(
-        IdentityUser user, Guid? tenantId, CancellationToken ct)
+        IdentityUserEntity user, Guid? tenantId, CancellationToken ct)
     {
         using (_currentTenant.Change(tenantId))
         {
@@ -607,7 +611,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
     private async Task RecordSecurityLogAsync(
         string identity, string action, Guid? userId, string? userName, CancellationToken ct)
     {
-        var log = new IdentitySecurityLog(
+        var log = new IdentitySecurityLogEntity(
             id: Guid.CreateVersion7(),
             action: action,
             identity: identity,
@@ -621,7 +625,7 @@ public sealed class AuthAppService : ApplicationService, IAuthAppService
         await _securityLogRepository.InsertAsync(log, ct);
     }
 
-    private static IdentityUserDto MapToDto(IdentityUser user) => new()
+    private static IdentityUserDto MapToDto(IdentityUserEntity user) => new()
     {
         Id = user.Id,
         TenantId = user.TenantId,

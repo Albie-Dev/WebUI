@@ -5,7 +5,7 @@ using LHA.Shared.Domain.Identity;
 
 namespace LHA.Shared.Contracts.Identity;
 
-/// <summary>DTO for <c>IdentityUser</c>.</summary>
+/// <summary>DTO for <c>IdentityUserEntity</c>.</summary>
 public sealed class IdentityUserDto : FullAuditedEntityDto<Guid>
 {
     /// <summary>Tenant the user belongs to, or <c>null</c> for a host-side user.</summary>
@@ -64,7 +64,7 @@ public sealed class IdentityUserRoleDto
     public string? RoleName { get; init; }
 }
 
-/// <summary>DTO for <c>IdentityRole</c>.</summary>
+/// <summary>DTO for <c>IdentityRoleEntity</c>.</summary>
 public sealed class IdentityRoleDto : FullAuditedEntityDto<Guid>
 {
     /// <summary>Tenant the role belongs to, or <c>null</c> for a host-level role.</summary>
@@ -89,7 +89,7 @@ public sealed class IdentityRoleDto : FullAuditedEntityDto<Guid>
     public string ConcurrencyStamp { get; init; } = string.Empty;
 }
 
-/// <summary>DTO for <c>IdentityClaimType</c>.</summary>
+/// <summary>DTO for <c>IdentityClaimTypeEntity</c>.</summary>
 public sealed class IdentityClaimTypeDto : FullAuditedEntityDto<Guid>
 {
     /// <summary>Unique name of the claim type.</summary>
@@ -114,7 +114,7 @@ public sealed class IdentityClaimTypeDto : FullAuditedEntityDto<Guid>
     public string? Description { get; init; }
 }
 
-/// <summary>DTO for <c>IdentitySecurityLog</c>.</summary>
+/// <summary>DTO for <c>IdentitySecurityLogEntity</c>.</summary>
 public sealed class IdentitySecurityLogDto : CreationAuditedEntityDto<Guid>
 {
     /// <summary>Tenant in which the security event occurred, or <c>null</c> for host-level events.</summary>

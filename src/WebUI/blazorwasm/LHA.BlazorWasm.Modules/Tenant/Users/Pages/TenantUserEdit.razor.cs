@@ -20,17 +20,15 @@ public partial class TenantUserEdit : LHAComponentBase
     private bool _isSaving;
     private bool _isLoading = true;
 
-    private List<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems = [];
+    private IReadOnlyList<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems =>
+    [
+        new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
+        new() { Text = L("Menu.Tenant.Users"), Href = "/tenant/users", Icon = "bi bi-people" },
+        new() { Text = L("Common.Edit"), Icon = "bi bi-pencil-square" }
+    ];
 
     protected override async Task OnInitializedAsync()
     {
-        _breadcrumbItems =
-        [
-            new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
-            new() { Text = L("Menu.Tenant.Users"), Href = "/tenant/users", Icon = "bi bi-people" },
-            new() { Text = L("Common.Edit"), Icon = "bi bi-pencil-square" }
-        ];
-
         await Task.WhenAll(LoadUserAsync(), LoadRolesAsync());
         _isLoading = false;
     }

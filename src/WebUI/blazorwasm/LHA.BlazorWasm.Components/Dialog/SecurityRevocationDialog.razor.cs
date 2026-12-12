@@ -9,6 +9,7 @@ public partial class SecurityRevocationDialog : LHAComponentBase, IDisposable
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
         RevocationUi.State.OnChange += StateHasChanged;
     }
 
@@ -16,6 +17,7 @@ public partial class SecurityRevocationDialog : LHAComponentBase, IDisposable
 
     public override void Dispose()
     {
+        base.Dispose();
         RevocationUi.State.OnChange -= StateHasChanged;
     }
 }

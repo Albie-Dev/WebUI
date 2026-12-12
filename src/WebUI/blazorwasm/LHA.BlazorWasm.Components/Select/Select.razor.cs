@@ -9,6 +9,8 @@ namespace LHA.BlazorWasm.Components.Select;
 
 public partial class Select<TValue> : LHAComponentBase
 {
+    [Inject] private TimeProvider TimeProvider { get; set; } = default!;
+
     private IJSObjectReference? _jsModule;
     private ElementReference _selectRef;
 
@@ -54,6 +56,7 @@ public partial class Select<TValue> : LHAComponentBase
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
         OptionTemplate ??= (option) => builder => builder.AddContent(0, option.Label);
         State.ItemsProvider = SelectItemsProvider;
     }
@@ -314,14 +317,14 @@ public partial class Select<TValue> : LHAComponentBase
 
     protected void HandleInternalInteraction()
     {
-        _lastInteractionTime = DateTime.Now;
+        _lastInteractionTime = TimeProvider.GetLocalNow().DateTime;
     }
 
     protected async Task OnFocusOut()
     {
         await Task.Delay(300);
 
-        if ((DateTime.Now - _lastInteractionTime).TotalMilliseconds < 500)
+        if ((TimeProvider.GetLocalNow().DateTime - _lastInteractionTime).TotalMilliseconds < 500)
         {
             return;
         }

@@ -1,6 +1,7 @@
 using Grpc.Core;
 using LHA.Grpc.Client.Interceptors;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace LHA.Grpc.Client;
 
@@ -17,8 +18,10 @@ public static class DependencyInjection
         var options = new GrpcClientOptions();
         configure?.Invoke(options);
         services.AddSingleton(options);
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         services.AddSingleton<ClientLoggingInterceptor>();
-        services.AddSingleton(new DeadlinePropagationInterceptor(options.DefaultDeadline));
+        services.TryAddSingleton<DeadlinePropagationInterceptor>(sp =>
+            new DeadlinePropagationInterceptor(options.DefaultDeadline, sp.GetRequiredService<TimeProvider>()));
         return services;
     }
 

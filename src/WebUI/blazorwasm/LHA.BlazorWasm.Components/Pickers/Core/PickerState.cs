@@ -11,16 +11,11 @@ public class PickerState
     public bool IsOpen { get; set; }
 
     // Time navigation
-    public DateTime CurrentMonth { get; set; } = DateTime.Today;
+    public DateTime CurrentMonth { get; set; } = DateTime.MinValue;
 
     // Time selection
     public int SelectedHour { get; set; } = 0;
     public int SelectedMinute { get; set; } = 0;
     public string AmPm { get; set; } = "AM"; // AM or PM
 
-    public PickerState()
-    {
-        var now = DateTime.Now;
-        CurrentMonth = new DateTime(now.Year, now.Month, 1);
-    }
 }

@@ -46,17 +46,15 @@ public partial class HostRoleCreate : LHAComponentBase
     private bool _isLoadingUsers;
 
     // ── Breadcrumb ──────────────────────────────────────────────────
-    private List<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems = [];
+    private IReadOnlyList<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems =>
+    [
+        new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
+        new() { Text = L("Menu.Host.Roles"), Href = "/host/roles", Icon = "bi bi-shield-lock" },
+        new() { Text = L("Common.Create"), Icon = "bi bi-plus-circle" }
+    ];
 
     protected override async Task OnInitializedAsync()
     {
-        _breadcrumbItems =
-        [
-            new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
-            new() { Text = L("Menu.Host.Roles"), Href = "/host/roles", Icon = "bi bi-shield-lock" },
-            new() { Text = L("Common.Create"), Icon = "bi bi-plus-circle" }
-        ];
-
         await LoadPermissionDefinitionsAsync();
     }
 

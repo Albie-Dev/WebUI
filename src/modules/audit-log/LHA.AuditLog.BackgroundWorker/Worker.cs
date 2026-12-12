@@ -13,7 +13,8 @@ namespace LHA.AuditLog.BackgroundWorker;
 public sealed class AuditLogCleanupWorker(
     IServiceScopeFactory scopeFactory,
     ILogger<AuditLogCleanupWorker> logger,
-    IUnitOfWorkManager uowManager) : BackgroundService
+    IUnitOfWorkManager uowManager,
+    TimeProvider timeProvider) : BackgroundService
 {
     /// <summary>How often to run (default: every 24 hours).</summary>
     private static readonly TimeSpan Interval = TimeSpan.FromHours(24);
@@ -44,7 +45,7 @@ public sealed class AuditLogCleanupWorker(
 
     private async Task CleanupAsync(CancellationToken cancellationToken)
     {
-        var cutoff = DateTimeOffset.UtcNow - RetentionPeriod;
+        var cutoff = timeProvider.GetUtcNow() - RetentionPeriod;
 
         logger.LogInformation("Starting audit log cleanup. Deleting logs older than {CutoffTime}...", cutoff);
 

@@ -9,17 +9,19 @@ namespace LHA.Notification.Infrastructure.Channels.Push.Apns;
 public sealed class ApnsJwtTokenProvider
 {
     private readonly ApnsProviderSettings _config;
+    private readonly TimeProvider _timeProvider;
     private string? _cachedToken;
     private DateTime _tokenExpiry = DateTime.MinValue;
 
-    public ApnsJwtTokenProvider(IOptions<ApnsProviderSettings> config)
+    public ApnsJwtTokenProvider(IOptions<ApnsProviderSettings> config, TimeProvider timeProvider)
     {
         _config = config.Value;
+        _timeProvider = timeProvider;
     }
 
     public string GetToken()
     {
-        if (_cachedToken != null && DateTime.UtcNow < _tokenExpiry)
+        if (_cachedToken != null && _timeProvider.GetUtcNow().UtcDateTime < _tokenExpiry)
             return _cachedToken;
 
         // In a real scenario, we'd handle the certificate from settings (e.g. Base64 or File path)
@@ -39,11 +41,11 @@ public sealed class ApnsJwtTokenProvider
         var handler = new JwtSecurityTokenHandler();
         var token = handler.CreateJwtSecurityToken(
             issuer: _config.TeamId,
-            issuedAt: DateTime.UtcNow,
+            issuedAt: _timeProvider.GetUtcNow().UtcDateTime,
             signingCredentials: credentials);
 
         _cachedToken = handler.WriteToken(token);
-        _tokenExpiry = DateTime.UtcNow.AddMinutes(50);
+        _tokenExpiry = _timeProvider.GetUtcNow().UtcDateTime.AddMinutes(50);
 
         return _cachedToken;
     }

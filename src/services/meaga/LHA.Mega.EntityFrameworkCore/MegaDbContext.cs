@@ -11,8 +11,8 @@ public sealed class MegaDbContext
 {
     public DbSet<MegaAccountEntity> Accounts => Set<MegaAccountEntity>();
 
-    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
-    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+    public DbSet<OutboxMessageEntity> OutboxMessages => Set<OutboxMessageEntity>();
+    public DbSet<InboxMessageEntity> InboxMessages => Set<InboxMessageEntity>();
 
     public MegaDbContext(DbContextOptions<MegaDbContext> options) : base(options) { }
 

@@ -59,7 +59,7 @@ public sealed class PermissionAppService : ApplicationService, IPermissionAppSer
             if (existing is null)
             {
                 // Create new grant (allow or deny)
-                var grant = new IdentityPermissionGrant(
+                var grant = new IdentityPermissionGrantEntity(
                     Guid.CreateVersion7(), perm.Name, input.ProviderName, input.ProviderKey,
                     isGranted: perm.IsGranted);
                 await _permissionGrantRepository.InsertAsync(grant, ct);
@@ -69,7 +69,7 @@ public sealed class PermissionAppService : ApplicationService, IPermissionAppSer
                 // Changed: delete old, insert new (IsGranted is init-only)
                 await _permissionGrantRepository.DeleteAsync(
                     perm.Name, input.ProviderName, input.ProviderKey, ct);
-                var grant = new IdentityPermissionGrant(
+                var grant = new IdentityPermissionGrantEntity(
                     Guid.CreateVersion7(), perm.Name, input.ProviderName, input.ProviderKey,
                     isGranted: perm.IsGranted);
                 await _permissionGrantRepository.InsertAsync(grant, ct);

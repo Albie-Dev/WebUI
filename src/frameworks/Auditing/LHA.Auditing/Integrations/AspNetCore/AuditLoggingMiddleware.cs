@@ -37,7 +37,8 @@ internal sealed class AuditLoggingMiddleware
         IAuditLogCollector collector,
         IOptions<AuditPipelineOptions> options,
         ICurrentUser currentUser,
-        IClientInfoProvider clientInfoProvider)
+        IClientInfoProvider clientInfoProvider,
+        TimeProvider timeProvider)
     {
         var opts = options.Value;
 
@@ -63,7 +64,7 @@ internal sealed class AuditLoggingMiddleware
 
         var record = new AuditLogRecord
         {
-            Timestamp = DateTimeOffset.UtcNow,
+            Timestamp = timeProvider.GetUtcNow(),
             ActionType = AuditActionType.HttpRequest,
             RequestType = AuditRequestClassifier.DetectHttpRequestType(context.Request),
             HttpMethod = context.Request.Method,

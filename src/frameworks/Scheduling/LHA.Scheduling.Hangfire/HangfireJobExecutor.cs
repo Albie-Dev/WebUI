@@ -14,13 +14,16 @@ public sealed class HangfireJobExecutor
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<HangfireJobExecutor> _logger;
+    private readonly TimeProvider _timeProvider;
 
     public HangfireJobExecutor(
         IServiceScopeFactory scopeFactory,
-        ILogger<HangfireJobExecutor> logger)
+        ILogger<HangfireJobExecutor> logger,
+        TimeProvider timeProvider)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     /// <summary>
@@ -64,6 +67,7 @@ public sealed class HangfireJobExecutor
             CorrelationId = metadata.GetValueOrDefault("correlationId"),
             UserId = metadata.GetValueOrDefault("userId"),
             SerializedParameters = serializedParameters,
+            StartTime = _timeProvider.GetUtcNow(),
             CancellationToken = cancellationToken,
             Metadata = metadata,
             SchedulerMetadata = new Dictionary<string, object>

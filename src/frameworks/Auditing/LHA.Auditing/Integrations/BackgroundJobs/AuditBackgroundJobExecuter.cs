@@ -20,15 +20,18 @@ public sealed class AuditBackgroundJobExecuter : IBackgroundJobExecuter
     private readonly IBackgroundJobExecuter _inner;
     private readonly IAuditLogCollector _collector;
     private readonly ILogger<AuditBackgroundJobExecuter> _logger;
+    private readonly TimeProvider _timeProvider;
 
     public AuditBackgroundJobExecuter(
         IBackgroundJobExecuter inner,
         IAuditLogCollector collector,
-        ILogger<AuditBackgroundJobExecuter> logger)
+        ILogger<AuditBackgroundJobExecuter> logger,
+        TimeProvider timeProvider)
     {
         _inner = inner;
         _collector = collector;
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
@@ -36,7 +39,7 @@ public sealed class AuditBackgroundJobExecuter : IBackgroundJobExecuter
     {
         var record = new AuditLogRecord
         {
-            Timestamp = DateTimeOffset.UtcNow,
+            Timestamp = _timeProvider.GetUtcNow(),
             ActionType = AuditActionType.BackgroundJob,
             RequestType = CRequestType.BackgroundJob,
             ActionName = $"BackgroundJob:{context.JobType.Name}",

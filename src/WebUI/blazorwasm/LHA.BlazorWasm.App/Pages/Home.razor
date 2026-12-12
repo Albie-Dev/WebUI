@@ -7,6 +7,7 @@
 @using LHA.BlazorWasm.Components.Switch
 @using LHA.BlazorWasm.Components.Tooltip
 @using System.ComponentModel.DataAnnotations
+@inject TimeProvider TimeProvider
 
 <PageTitle>@Localizer.L("Common.Save")</PageTitle>
 
@@ -726,7 +727,7 @@ string? searchText)
     }
 
     // Picker State Bindings
-    private DateTime? testDate = DateTime.Today;
+    private DateTime? testDate;
     private DateTime? testTime;
     private DateTime? testDateTime;
     private DateRange<DateTime?> testDateRange;
@@ -735,7 +736,7 @@ string? searchText)
 
     // DateTimeOffset Examples
     private DateTimeOffset? testDtoDate;
-    private DateTimeOffset? testDtoDateTime = DateTimeOffset.Now;
+    private DateTimeOffset? testDtoDateTime;
     private DateRange<DateTimeOffset?> testDtoRange;
 
     // Disabled Date Logic Example
@@ -781,16 +782,9 @@ string? searchText)
 
     protected override void OnInitialized()
     {
-        Localizer.OnLanguageChanged += RefreshUI;
-    }
-
-    private void RefreshUI()
-    {
-        InvokeAsync(StateHasChanged);
-    }
-
-    public override void Dispose()
-    {
-        Localizer.OnLanguageChanged -= RefreshUI;
+        base.OnInitialized();
+        var now = TimeProvider.GetLocalNow();
+        testDate = now.Date;
+        testDtoDateTime = now;
     }
 }

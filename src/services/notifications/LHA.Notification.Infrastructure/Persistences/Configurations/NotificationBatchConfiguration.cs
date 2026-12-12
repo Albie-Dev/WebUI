@@ -28,12 +28,12 @@ public sealed class NotificationBatchConfiguration : IEntityTypeConfiguration<No
         b.Property(e => e.TemplateId)
             .HasMaxLength(NotificationDbConsts.MaxCodeLength);
 
-        b.Property(e => e.ScheduledAt);
-        b.Property(e => e.StartedAt);
-        b.Property(e => e.CompletedAt);
+        b.Property(e => e.ScheduledTime);
+        b.Property(e => e.StartTime);
+        b.Property(e => e.CompletionTime);
 
         b.HasIndex(e => e.TenantId);
         b.HasIndex(e => e.Status);
-        b.HasIndex(e => e.ScheduledAt);
+        b.HasIndex(e => e.ScheduledTime);
     }
 }

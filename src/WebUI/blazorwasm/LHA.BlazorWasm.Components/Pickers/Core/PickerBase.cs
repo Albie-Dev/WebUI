@@ -9,6 +9,8 @@ namespace LHA.BlazorWasm.Components.Pickers.Core;
 /// </summary>
 public abstract class PickerBase<TValue> : LHAComponentBase, IDisposable
 {
+    [Inject] protected TimeProvider TimeProvider { get; set; } = default!;
+
     [Parameter] public TValue? Value { get; set; }
     [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
 
@@ -20,7 +22,11 @@ public abstract class PickerBase<TValue> : LHAComponentBase, IDisposable
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        var currentDate = CurrentDate;
+        State.CurrentMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
     }
+
+    protected DateTime CurrentDate => TimeProvider.GetLocalNow().DateTime;
 
     public override void Dispose()
     {
@@ -98,7 +104,7 @@ public abstract class PickerBase<TValue> : LHAComponentBase, IDisposable
     /// </summary>
     protected void HandleInternalInteraction()
     {
-        _lastInteractionTime = DateTime.Now;
+        _lastInteractionTime = CurrentDate;
     }
 
     /// <summary>
@@ -112,7 +118,7 @@ public abstract class PickerBase<TValue> : LHAComponentBase, IDisposable
         await Task.Delay(300);
 
         // If an internal interaction happened very recently (including the click that opened it), don't close.
-        if ((DateTime.Now - _lastInteractionTime).TotalMilliseconds < 500)
+        if ((CurrentDate - _lastInteractionTime).TotalMilliseconds < 500)
         {
             return;
         }

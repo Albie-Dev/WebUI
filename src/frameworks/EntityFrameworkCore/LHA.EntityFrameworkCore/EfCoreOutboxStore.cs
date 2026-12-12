@@ -13,7 +13,9 @@ namespace LHA.EntityFrameworkCore;
 /// </para>
 /// </summary>
 /// <typeparam name="TDbContext">A DbContext type that implements <see cref="IHasEventOutbox"/>.</typeparam>
-public sealed class EfCoreOutboxStore<TDbContext>(IDbContextProvider<TDbContext> dbContextProvider)
+public sealed class EfCoreOutboxStore<TDbContext>(
+    IDbContextProvider<TDbContext> dbContextProvider,
+    TimeProvider timeProvider)
     : IOutboxStore
     where TDbContext : DbContext, IHasEventOutbox
 {
@@ -29,7 +31,7 @@ public sealed class EfCoreOutboxStore<TDbContext>(IDbContextProvider<TDbContext>
         ArgumentNullException.ThrowIfNull(message);
 
         var outbox = await GetOutboxContextAsync();
-        var entity = OutboxMessage.FromInfo(message);
+        var entity = OutboxMessageEntity.FromInfo(message);
 
         // Add to tracker — SaveChanges is called by the Unit of Work.
         await outbox.OutboxMessages.AddAsync(entity, cancellationToken);
@@ -44,8 +46,8 @@ public sealed class EfCoreOutboxStore<TDbContext>(IDbContextProvider<TDbContext>
 
         var entities = await outbox.OutboxMessages
             .AsNoTracking()
-            .Where(m => m.ProcessedAtUtc == null)
-            .OrderBy(m => m.CreatedAtUtc)
+            .Where(m => m.ProcessedTimeUtc == null)
+            .OrderBy(m => m.CreationTime)
             .Take(batchSize)
             .ToListAsync(cancellationToken);
 
@@ -56,14 +58,14 @@ public sealed class EfCoreOutboxStore<TDbContext>(IDbContextProvider<TDbContext>
     public async Task MarkProcessedAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var outbox = await GetOutboxContextAsync();
-        var now = TimeProvider.System.GetUtcNow();
+        var now = timeProvider.GetUtcNow();
 
         var message = await outbox.OutboxMessages
             .FirstOrDefaultAsync(m => m.Id == id, cancellationToken);
 
         if (message is not null)
         {
-            message.ProcessedAtUtc = now;
+            message.ProcessedTimeUtc = now;
         }
     }
 

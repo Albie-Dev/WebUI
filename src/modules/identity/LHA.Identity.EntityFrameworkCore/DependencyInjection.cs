@@ -20,12 +20,12 @@ public static class IdentityEntityFrameworkCoreDependencyInjection
         services.AddLhaDbContext<IdentityDbContext>(configureOptions);
 
         // Repositories
-        services.AddEfCoreRepository<IdentityDbContext, IdentityUser, Guid>();
-        services.AddEfCoreRepository<IdentityDbContext, IdentityRole, Guid>();
-        services.AddEfCoreRepository<IdentityDbContext, IdentityClaimType, Guid>();
-        services.AddEfCoreRepository<IdentityDbContext, IdentitySecurityLog, Guid>();
-        services.AddEfCoreRepository<IdentityDbContext, IdentityPermissionGrant, Guid>();
-        services.AddEfCoreRepository<IdentityDbContext, IdentityUserTenantIndex, Guid>();
+        services.AddEfCoreRepository<IdentityDbContext, IdentityUserEntity, Guid>();
+        services.AddEfCoreRepository<IdentityDbContext, IdentityRoleEntity, Guid>();
+        services.AddEfCoreRepository<IdentityDbContext, IdentityClaimTypeEntity, Guid>();
+        services.AddEfCoreRepository<IdentityDbContext, IdentitySecurityLogEntity, Guid>();
+        services.AddEfCoreRepository<IdentityDbContext, IdentityPermissionGrantEntity, Guid>();
+        services.AddEfCoreRepository<IdentityDbContext, IdentityUserTenantIndexEntity, Guid>();
 
         services.TryAddScoped<IIdentityUserRepository, EfCoreIdentityUserRepository>();
         services.TryAddScoped<IIdentityRoleRepository, EfCoreIdentityRoleRepository>();

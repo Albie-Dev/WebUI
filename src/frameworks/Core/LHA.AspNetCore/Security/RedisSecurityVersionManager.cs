@@ -11,6 +11,7 @@ public sealed class RedisSecurityVersionManager : ISecurityVersionManager, IDisp
     private readonly IMemoryCache _memoryCache;
     private readonly ILogger<RedisSecurityVersionManager> _logger;
     private readonly SecurityVersioningOptions _options;
+    private readonly TimeProvider _timeProvider;
     private readonly Lazy<IConnectionMultiplexer> _connection;
     private readonly object _circuitLock = new();
     private int _consecutiveFailures;
@@ -19,11 +20,13 @@ public sealed class RedisSecurityVersionManager : ISecurityVersionManager, IDisp
     public RedisSecurityVersionManager(
         IMemoryCache memoryCache,
         IOptions<SecurityVersioningOptions> options,
-        ILogger<RedisSecurityVersionManager> logger)
+        ILogger<RedisSecurityVersionManager> logger,
+        TimeProvider timeProvider)
     {
         _memoryCache = memoryCache;
         _logger = logger;
         _options = options.Value;
+        _timeProvider = timeProvider;
         _connection = new Lazy<IConnectionMultiplexer>(CreateConnection);
     }
 
@@ -86,7 +89,7 @@ public sealed class RedisSecurityVersionManager : ISecurityVersionManager, IDisp
 
     private async Task<long> BumpAsync(string key, CancellationToken cancellationToken)
     {
-        var version = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var version = _timeProvider.GetUtcNow().ToUnixTimeSeconds();
         _memoryCache.Set(key, version, _options.L1CacheTtl);
 
         if (IsCircuitOpen())
@@ -160,7 +163,7 @@ public sealed class RedisSecurityVersionManager : ISecurityVersionManager, IDisp
                 return false;
             }
 
-            if (_circuitOpenedUntil > DateTimeOffset.UtcNow)
+            if (_circuitOpenedUntil > _timeProvider.GetUtcNow())
             {
                 return true;
             }
@@ -187,7 +190,7 @@ public sealed class RedisSecurityVersionManager : ISecurityVersionManager, IDisp
             _consecutiveFailures++;
             if (_consecutiveFailures >= _options.CircuitBreakerFailureThreshold)
             {
-                _circuitOpenedUntil = DateTimeOffset.UtcNow.Add(_options.CircuitBreakerBreakDuration);
+                _circuitOpenedUntil = _timeProvider.GetUtcNow().Add(_options.CircuitBreakerBreakDuration);
             }
         }
 
@@ -222,4 +225,3 @@ public sealed class RedisSecurityVersionManager : ISecurityVersionManager, IDisp
         }
     }
 }
-

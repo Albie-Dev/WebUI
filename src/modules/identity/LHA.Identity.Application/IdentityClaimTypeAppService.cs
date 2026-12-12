@@ -56,7 +56,7 @@ public sealed class IdentityClaimTypeAppService : ApplicationService, IIdentityC
         if (await _claimTypeRepository.AnyAsync(input.Name, null, ct))
             throw new InvalidOperationException($"Claim type '{input.Name}' already exists.");
 
-        var claimType = new IdentityClaimType(
+        var claimType = new IdentityClaimTypeEntity(
             id: Guid.CreateVersion7(),
             name: input.Name,
             required: input.Required,
@@ -107,7 +107,7 @@ public sealed class IdentityClaimTypeAppService : ApplicationService, IIdentityC
         await uow.CompleteAsync();
     }
 
-    private static IdentityClaimTypeDto MapToDto(IdentityClaimType ct) => new()
+    private static IdentityClaimTypeDto MapToDto(IdentityClaimTypeEntity ct) => new()
     {
         Id = ct.Id,
         Name = ct.Name,

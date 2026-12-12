@@ -10,5 +10,5 @@ public class ToastMessage
     public string Message { get; init; } = string.Empty;
     public CToastLevel Level { get; init; } = CToastLevel.Info;
     public int Duration { get; init; } = 3000;
-    public DateTime CreatedAt { get; } = DateTime.UtcNow;
+    public DateTime CreationTime { get; init; }
 }

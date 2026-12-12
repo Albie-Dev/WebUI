@@ -11,17 +11,19 @@ internal sealed class TenantCircuitBreaker : ITenantCircuitBreaker
 {
     private readonly ConcurrentDictionary<Guid, TenantCircuitEntry> _circuits = new();
     private readonly TenantCircuitBreakerOptions _options;
+    private readonly TimeProvider _timeProvider;
 
-    public TenantCircuitBreaker(IOptions<TenantCircuitBreakerOptions> options)
+    public TenantCircuitBreaker(IOptions<TenantCircuitBreakerOptions> options, TimeProvider timeProvider)
     {
         _options = options.Value;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
     public CTenantCircuitStateType GetState(Guid tenantId)
     {
         if (!_options.IsEnabled) return CTenantCircuitStateType.Closed;
-        return _circuits.TryGetValue(tenantId, out var entry) ? entry.GetState(_options) : CTenantCircuitStateType.Closed;
+        return _circuits.TryGetValue(tenantId, out var entry) ? entry.GetState(_options, _timeProvider) : CTenantCircuitStateType.Closed;
     }
 
     /// <inheritdoc />
@@ -31,7 +33,7 @@ internal sealed class TenantCircuitBreaker : ITenantCircuitBreaker
 
         if (!_circuits.TryGetValue(tenantId, out var entry)) return true;
 
-        var state = entry.GetState(_options);
+        var state = entry.GetState(_options, _timeProvider);
         return state switch
         {
             CTenantCircuitStateType.Closed => true,
@@ -48,7 +50,7 @@ internal sealed class TenantCircuitBreaker : ITenantCircuitBreaker
 
         if (_circuits.TryGetValue(tenantId, out var entry))
         {
-            entry.RecordSuccess(_options);
+            entry.RecordSuccess(_options, _timeProvider);
         }
     }
 
@@ -58,7 +60,7 @@ internal sealed class TenantCircuitBreaker : ITenantCircuitBreaker
         if (!_options.IsEnabled) return;
 
         var entry = _circuits.GetOrAdd(tenantId, _ => new TenantCircuitEntry());
-        entry.RecordFailure();
+        entry.RecordFailure(_timeProvider);
     }
 
     /// <inheritdoc />
@@ -75,17 +77,17 @@ internal sealed class TenantCircuitBreaker : ITenantCircuitBreaker
         private readonly ConcurrentQueue<DateTime> _failureTimestamps = new();
         private volatile int _consecutiveSuccesses;
         private volatile int _probeCount;
-        private DateTime _openedAtUtc;
+        private DateTime _openedTimeUtc;
         private volatile bool _isOpen;
 
-        public CTenantCircuitStateType GetState(TenantCircuitBreakerOptions options)
+        public CTenantCircuitStateType GetState(TenantCircuitBreakerOptions options, TimeProvider timeProvider)
         {
             if (!_isOpen)
             {
                 return CTenantCircuitStateType.Closed;
             }
 
-            var elapsed = DateTime.UtcNow - _openedAtUtc;
+            var elapsed = timeProvider.GetUtcNow().UtcDateTime - _openedTimeUtc;
             if (elapsed >= options.OpenDuration)
             {
                 return CTenantCircuitStateType.HalfOpen;
@@ -94,15 +96,15 @@ internal sealed class TenantCircuitBreaker : ITenantCircuitBreaker
             return CTenantCircuitStateType.Open;
         }
 
-        public void RecordFailure()
+        public void RecordFailure(TimeProvider timeProvider)
         {
-            var now = DateTime.UtcNow;
+            var now = timeProvider.GetUtcNow().UtcDateTime;
             _failureTimestamps.Enqueue(now);
             _consecutiveSuccesses = 0;
             _probeCount = 0;
         }
 
-        public void RecordSuccess(TenantCircuitBreakerOptions options)
+        public void RecordSuccess(TenantCircuitBreakerOptions options, TimeProvider timeProvider)
         {
             if (_isOpen)
             {
@@ -120,7 +122,7 @@ internal sealed class TenantCircuitBreaker : ITenantCircuitBreaker
             else
             {
                 // Remove old failures outside window
-                PruneOldFailures(options);
+                PruneOldFailures(options, timeProvider);
             }
         }
 
@@ -130,9 +132,10 @@ internal sealed class TenantCircuitBreaker : ITenantCircuitBreaker
             return current <= maxProbes;
         }
 
-        private void PruneOldFailures(TenantCircuitBreakerOptions options)
+        private void PruneOldFailures(TenantCircuitBreakerOptions options, TimeProvider timeProvider)
         {
-            var cutoff = DateTime.UtcNow - options.FailureWindow;
+            var now = timeProvider.GetUtcNow().UtcDateTime;
+            var cutoff = now - options.FailureWindow;
             while (_failureTimestamps.TryPeek(out var ts) && ts < cutoff)
             {
                 _failureTimestamps.TryDequeue(out _);
@@ -141,7 +144,7 @@ internal sealed class TenantCircuitBreaker : ITenantCircuitBreaker
             if (_failureTimestamps.Count >= options.FailureThreshold)
             {
                 _isOpen = true;
-                _openedAtUtc = DateTime.UtcNow;
+                _openedTimeUtc = now;
                 _probeCount = 0;
                 _consecutiveSuccesses = 0;
             }

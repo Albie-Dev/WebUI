@@ -18,6 +18,7 @@ public sealed class RabbitMqBackgroundJobManager : IBackgroundJobManager
     private readonly BackgroundJobOptions _jobOptions;
     private readonly RabbitMqBackgroundJobOptions _rabbitOptions;
     private readonly ILogger<RabbitMqBackgroundJobManager> _logger;
+    private readonly TimeProvider _timeProvider;
 
     private bool _topologyDeclared;
     private readonly SemaphoreSlim _topologyLock = new(1, 1);
@@ -27,13 +28,15 @@ public sealed class RabbitMqBackgroundJobManager : IBackgroundJobManager
         IBackgroundJobSerializer serializer,
         IOptions<BackgroundJobOptions> jobOptions,
         IOptions<RabbitMqBackgroundJobOptions> rabbitOptions,
-        ILogger<RabbitMqBackgroundJobManager> logger)
+        ILogger<RabbitMqBackgroundJobManager> logger,
+        TimeProvider timeProvider)
     {
         _connectionManager = connectionManager;
         _serializer = serializer;
         _jobOptions = jobOptions.Value;
         _rabbitOptions = rabbitOptions.Value;
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
@@ -63,7 +66,7 @@ public sealed class RabbitMqBackgroundJobManager : IBackgroundJobManager
                 ["lha.bg.jobName"] = config.JobName,
                 ["lha.bg.argsType"] = typeof(TArgs).AssemblyQualifiedName,
                 ["lha.bg.priority"] = (int)priority,
-                ["lha.bg.enqueueTime"] = DateTimeOffset.UtcNow.ToString("O")
+                ["lha.bg.enqueueTime"] = _timeProvider.GetUtcNow().ToString("O")
             }
         };
 

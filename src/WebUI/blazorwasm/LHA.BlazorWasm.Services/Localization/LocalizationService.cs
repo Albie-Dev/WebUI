@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
 using System.Net.Http.Json;
 using System.Text.Json;
 using LHA.BlazorWasm.Services.Storage;
@@ -16,6 +17,7 @@ internal sealed class LocalizationService : ILocalizationService
     private readonly HttpClient _httpClient;
     private readonly ILocalStorageService _localStorage;
     private readonly LocalizationOptions _options;
+    private readonly ILogger<LocalizationService> _logger;
 
     // In-memory cache holding Culture -> (Module -> Translations dict) to avoid re-fetching JSONs.
     private readonly Dictionary<string, Dictionary<string, string>> _translationCache = new();
@@ -28,12 +30,14 @@ internal sealed class LocalizationService : ILocalizationService
         HttpClient httpClient,
         ILocalStorageService localStorage,
         IOptions<LocalizationOptions> options,
-        LocalizationState state)
+        LocalizationState state,
+        ILogger<LocalizationService> logger)
     {
         _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
         _localStorage = localStorage ?? throw new ArgumentNullException(nameof(localStorage));
         _options = options?.Value ?? new LocalizationOptions();
         State = state ?? throw new ArgumentNullException(nameof(state));
+        _logger = logger;
     }
 
     public string L(string key)
@@ -95,9 +99,13 @@ internal sealed class LocalizationService : ILocalizationService
                     FlattenJson(jsonDocument.RootElement, string.Empty, compiledTranslations);
                 }
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // Gracefully ignore missing module files so other modules can still load
+                // Continue loading the remaining resource files, but keep failures visible.
+                _logger.LogWarning(exception,
+                    "Unable to load localization resource {ResourceUrl} for culture {Culture}",
+                    url,
+                    culture);
             }
         }
 
@@ -123,7 +131,23 @@ internal sealed class LocalizationService : ILocalizationService
         System.Globalization.CultureInfo.CurrentCulture = cultureInfo;
         System.Globalization.CultureInfo.CurrentUICulture = cultureInfo;
 
-        OnLanguageChanged?.Invoke();
+        if (OnLanguageChanged is null)
+            return;
+
+        foreach (Action handler in OnLanguageChanged.GetInvocationList())
+        {
+            try
+            {
+                handler();
+            }
+            catch (Exception exception)
+            {
+                // A broken component must not prevent the rest of the UI from refreshing.
+                _logger.LogError(exception,
+                    "A localization change handler failed for culture {Culture}",
+                    culture);
+            }
+        }
     }
 
     private async Task PersistCultureAsync(string culture)

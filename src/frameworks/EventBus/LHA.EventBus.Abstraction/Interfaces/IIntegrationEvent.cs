@@ -13,7 +13,7 @@ public interface IIntegrationEvent
     Guid EventId { get; }
 
     /// <summary>UTC instant when the event occurred in the source service.</summary>
-    DateTimeOffset OccurredAtUtc { get; }
+    DateTimeOffset OccurredTimeUtc { get; }
 
     /// <summary>Schema version for backward-compatible event versioning.</summary>
     int Version { get; }

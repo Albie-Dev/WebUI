@@ -5,7 +5,7 @@ namespace LHA.EntityFrameworkCore;
 
 /// <summary>
 /// Extension methods on <see cref="ModelBuilder"/> to configure the
-/// <see cref="OutboxMessage"/> and <see cref="InboxMessage"/> tables.
+/// <see cref="OutboxMessageEntity"/> and <see cref="InboxMessageEntity"/> tables.
 /// <para>
 /// Call <see cref="TryConfigureEventBus"/> in <c>OnModelCreating</c> to auto-detect
 /// <see cref="IHasEventOutbox"/> / <see cref="IHasEventInbox"/> on the DbContext
@@ -44,7 +44,7 @@ public static class ModelBuilderEventBusExtensions
     }
 
     /// <summary>
-    /// Configures the <see cref="OutboxMessage"/> table with proper column types, indices,
+    /// Configures the <see cref="OutboxMessageEntity"/> table with proper column types, indices,
     /// and optional customizations.
     /// </summary>
     /// <param name="modelBuilder">The model builder.</param>
@@ -55,11 +55,12 @@ public static class ModelBuilderEventBusExtensions
         this ModelBuilder modelBuilder,
         string tableName = DefaultOutboxTableName,
         string? schema = null,
-        Action<EntityTypeBuilder<OutboxMessage>>? configureEntity = null)
+        Action<EntityTypeBuilder<OutboxMessageEntity>>? configureEntity = null)
     {
-        modelBuilder.Entity<OutboxMessage>(b =>
+        modelBuilder.Entity<OutboxMessageEntity>(b =>
         {
             b.ToTable(tableName, schema);
+            b.ConfigureByConvention();
 
             b.HasKey(m => m.Id);
             b.Property(m => m.Id).ValueGeneratedNever();
@@ -68,14 +69,13 @@ public static class ModelBuilderEventBusExtensions
             b.Property(m => m.EventVersion).IsRequired().HasDefaultValue(1);
             b.Property(m => m.Payload).IsRequired();
             b.Property(m => m.MetadataJson).HasColumnType("jsonb");
-            b.Property(m => m.CreatedAtUtc).IsRequired();
-            b.Property(m => m.ProcessedAtUtc);
+            b.Property(m => m.ProcessedTimeUtc);
             b.Property(m => m.RetryCount).IsRequired().HasDefaultValue(0);
             b.Property(m => m.PartitionKey).HasMaxLength(128);
 
             // Filtered index for the background processor to pick up pending messages.
-            b.HasIndex(m => m.CreatedAtUtc)
-                .HasFilter($"\"{nameof(OutboxMessage.ProcessedAtUtc)}\" IS NULL")
+            b.HasIndex(m => m.CreationTime)
+                .HasFilter($"\"{nameof(OutboxMessageEntity.ProcessedTimeUtc)}\" IS NULL")
                 .HasDatabaseName("IX_OutboxMessages_Pending");
 
             configureEntity?.Invoke(b);
@@ -85,7 +85,7 @@ public static class ModelBuilderEventBusExtensions
     }
 
     /// <summary>
-    /// Configures the <see cref="InboxMessage"/> table with proper column types, indices,
+    /// Configures the <see cref="InboxMessageEntity"/> table with proper column types, indices,
     /// and optional customizations.
     /// </summary>
     /// <param name="modelBuilder">The model builder.</param>
@@ -96,11 +96,12 @@ public static class ModelBuilderEventBusExtensions
         this ModelBuilder modelBuilder,
         string tableName = DefaultInboxTableName,
         string? schema = null,
-        Action<EntityTypeBuilder<InboxMessage>>? configureEntity = null)
+        Action<EntityTypeBuilder<InboxMessageEntity>>? configureEntity = null)
     {
-        modelBuilder.Entity<InboxMessage>(b =>
+        modelBuilder.Entity<InboxMessageEntity>(b =>
         {
             b.ToTable(tableName, schema);
+            b.ConfigureByConvention();
 
             b.HasKey(m => m.Id);
             b.Property(m => m.Id).ValueGeneratedNever();
@@ -108,8 +109,7 @@ public static class ModelBuilderEventBusExtensions
             b.Property(m => m.EventId).IsRequired();
             b.Property(m => m.EventName).IsRequired().HasMaxLength(256);
             b.Property(m => m.ConsumerGroup).IsRequired().HasMaxLength(256);
-            b.Property(m => m.ReceivedAtUtc).IsRequired();
-            b.Property(m => m.ProcessedAtUtc);
+            b.Property(m => m.ProcessedTimeUtc);
 
             // Unique composite index for deduplication: (EventId, ConsumerGroup).
             b.HasIndex(m => new { m.EventId, m.ConsumerGroup })

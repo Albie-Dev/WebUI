@@ -22,8 +22,8 @@ public sealed class NotificationDbContext
     : LhaDbContext<NotificationDbContext>, IHasEventOutbox, IHasEventInbox
 {
     // --- Framework Entities ---
-    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
-    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+    public DbSet<OutboxMessageEntity> OutboxMessages => Set<OutboxMessageEntity>();
+    public DbSet<InboxMessageEntity> InboxMessages => Set<InboxMessageEntity>();
 
     // --- Notification Entities ---
     public DbSet<NotificationEntity> Notifications => Set<NotificationEntity>();
@@ -75,8 +75,8 @@ public sealed class NotificationDbContext
         modelBuilder.Entity<AuditLogPipelineEntity>().ToCollection(DbSchemeConsts.Audit.LogPipeline);
 
         // 3. Event Bus / Outbox
-        modelBuilder.Entity<OutboxMessage>().ToCollection(DbSchemeConsts.Event.Outbox);
-        modelBuilder.Entity<InboxMessage>().ToCollection(DbSchemeConsts.Event.Inbox);
+        modelBuilder.Entity<OutboxMessageEntity>().ToCollection(DbSchemeConsts.Event.Outbox);
+        modelBuilder.Entity<InboxMessageEntity>().ToCollection(DbSchemeConsts.Event.Inbox);
 
         // Apply global query filters (IMultiTenant, ISoftDelete) after all entities are added
         ApplyGlobalFilters(modelBuilder);

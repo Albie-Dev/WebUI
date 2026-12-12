@@ -1,5 +1,5 @@
 <div class="notification-bell-container" @onclick:stopPropagation>
-    <button class="notification-bell" @onclick="ToggleDropdown" aria-label="Notifications">
+    <button class="notification-bell" @onclick="ToggleDropdown" aria-label="@L("Notifications.Title")">
         <i class="bi bi-bell"></i>
         @if (Count > 0)
         {
@@ -9,14 +9,14 @@
 
     <div class="topbar-dropdown notification-dropdown @(_isOpen ? "show" : string.Empty)">
         <div class="dropdown-header">
-            <h3>Notifications</h3>
-            <button @onclick="MarkAllAsRead">Mark all as read</button>
+            <h3>@L("Notifications.Title")</h3>
+            <button @onclick="MarkAllAsRead">@L("Notifications.MarkAllAsRead")</button>
         </div>
         <div class="notification-list">
             @if (!TopbarService.State.Notifications.Any())
             {
                 <div class="empty-state">
-                    No new notifications
+                    @L("Notifications.Empty")
                 </div>
             }
             else
@@ -30,7 +30,7 @@
                         <div class="notification-content">
                             <p class="notification-title">@note.Title</p>
                             <p class="notification-message">@note.Message</p>
-                            <span class="notification-time">@GetTimeAgo(note.CreatedAt)</span>
+                            <span class="notification-time">@GetTimeAgo(note.CreationTime)</span>
                         </div>
                         @if (!note.IsRead)
                         {
@@ -41,8 +41,7 @@
             }
         </div>
         <div class="dropdown-footer">
-            <button @onclick='(() => Navigation.NavigateTo("/notifications"))'>See all notifications</button>
+            <button @onclick='(() => Navigation.NavigateTo("/notifications"))'>@L("Notifications.ViewAll")</button>
         </div>
     </div>
 </div>
-

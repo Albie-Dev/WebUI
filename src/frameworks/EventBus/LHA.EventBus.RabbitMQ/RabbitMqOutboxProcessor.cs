@@ -91,13 +91,13 @@ internal sealed class RabbitMqOutboxProcessor
         {
             MessageId = message.Id.ToString("N"),
             Payload = message.Payload,
-            TenantId = message.Metadata?.TenantId?.ToString(),
+            TenantId = (message.TenantId ?? message.Metadata?.TenantId)?.ToString(),
             CorrelationId = message.Metadata?.CorrelationId?.ToString(),
             CausationId = message.Metadata?.CausationId?.ToString(),
             Source = message.Metadata?.Source,
             SchemaVersion = message.EventVersion.ToString(),
             RoutingKey = routingKey,
-            Timestamp = message.CreatedAtUtc,
+            Timestamp = message.CreationTimeUtc,
             Metadata = new Dictionary<string, string>
             {
                 ["x-event-name"] = message.EventName,

@@ -56,6 +56,15 @@ public sealed class AuditPropertySetter : IAuditPropertySetter
     }
 
     /// <inheritdoc />
+    public void SetRestorationProperties(object targetObject)
+    {
+        SetRestorationTime(targetObject);
+        SetRestorerId(targetObject);
+        ClearDeletionTime(targetObject);
+        ClearDeleterId(targetObject);
+    }
+
+    /// <inheritdoc />
     public void IncrementEntityVersionProperty(object targetObject)
     {
         if (targetObject is IHasEntityVersion)
@@ -149,6 +158,44 @@ public sealed class AuditPropertySetter : IAuditPropertySetter
 
         TrySetProperty<IDeletionAuditedObject, Guid?>(
             targetObject, e => e.DeleterId, _ => userId);
+    }
+
+    private void SetRestorationTime(object targetObject)
+    {
+        if (targetObject is IHasRestorationTime)
+        {
+            TrySetProperty<IHasRestorationTime, DateTimeOffset?>(
+                targetObject, e => e.RestorationTime, _ => _timeProvider.GetUtcNow());
+        }
+    }
+
+    private void SetRestorerId(object targetObject)
+    {
+        if (targetObject is not IRestorationAuditedObject) return;
+
+        var userId = _userProvider.UserId ?? CurrentUserDefaults.SystemUserId;
+        Guid? restorerId = IsSameTenant(targetObject, userId) ? userId : null;
+
+        TrySetProperty<IRestorationAuditedObject, Guid?>(
+            targetObject, e => e.RestorerId, _ => restorerId);
+    }
+
+    private static void ClearDeletionTime(object targetObject)
+    {
+        if (targetObject is IHasDeletionTime)
+        {
+            TrySetProperty<IHasDeletionTime, DateTimeOffset?>(
+                targetObject, e => e.DeletionTime, _ => null);
+        }
+    }
+
+    private static void ClearDeleterId(object targetObject)
+    {
+        if (targetObject is IDeletionAuditedObject)
+        {
+            TrySetProperty<IDeletionAuditedObject, Guid?>(
+                targetObject, e => e.DeleterId, _ => null);
+        }
     }
 
     private bool IsSameTenant(object targetObject, Guid userId)

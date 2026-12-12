@@ -40,7 +40,7 @@ public sealed class EfCoreDeviceRepository
     {
         var dbSet = await GetDbSetAsync();
         return await dbSet
-            .Where(d => d.LastSeenAt < lastSeenBefore.DateTime)
+            .Where(d => d.LastSeenTime < lastSeenBefore.DateTime)
             .Take(limit)
             .ToListAsync(cancellationToken);
     }

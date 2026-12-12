@@ -7,7 +7,9 @@ namespace LHA.Grpc.Client.Interceptors;
 /// Applies a default deadline to outgoing gRPC calls that don't already specify one.
 /// Prevents runaway calls in production by enforcing explicit timeouts.
 /// </summary>
-public sealed class DeadlinePropagationInterceptor(TimeSpan? defaultDeadline) : Interceptor
+public sealed class DeadlinePropagationInterceptor(
+    TimeSpan? defaultDeadline,
+    TimeProvider timeProvider) : Interceptor
 {
     public override AsyncUnaryCall<TResponse> AsyncUnaryCall<TRequest, TResponse>(
         TRequest request,
@@ -47,7 +49,7 @@ public sealed class DeadlinePropagationInterceptor(TimeSpan? defaultDeadline) : 
         if (context.Options.Deadline is not null || defaultDeadline is null)
             return context;
 
-        var options = context.Options.WithDeadline(DateTime.UtcNow + defaultDeadline.Value);
+        var options = context.Options.WithDeadline(timeProvider.GetUtcNow().UtcDateTime + defaultDeadline.Value);
         return new ClientInterceptorContext<TRequest, TResponse>(
             context.Method, context.Host, options);
     }

@@ -17,12 +17,12 @@ namespace LHA.Mega.EntityFrameworkCore.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.3")
+                .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("LHA.EntityFrameworkCore.InboxMessage", b =>
+            modelBuilder.Entity("LHA.EntityFrameworkCore.InboxMessageEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
@@ -32,6 +32,22 @@ namespace LHA.Mega.EntityFrameworkCore.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<DateTimeOffset>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("DeleterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("DeleterId");
+
+                    b.Property<DateTimeOffset?>("DeletionTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("DeletionTime");
+
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");
 
@@ -40,11 +56,34 @@ namespace LHA.Mega.EntityFrameworkCore.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<DateTimeOffset?>("ProcessedAtUtc")
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTimeOffset?>("LastModificationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("LastModifierId");
+
+                    b.Property<DateTimeOffset?>("ProcessedTimeUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("ReceivedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
 
                     b.HasKey("Id");
 
@@ -55,13 +94,26 @@ namespace LHA.Mega.EntityFrameworkCore.Migrations
                     b.ToTable("__InboxMessages", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.EntityFrameworkCore.OutboxMessage", b =>
+            modelBuilder.Entity("LHA.EntityFrameworkCore.OutboxMessageEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("DeleterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("DeleterId");
+
+                    b.Property<DateTimeOffset?>("DeletionTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("DeletionTime");
 
                     b.Property<string>("EventName")
                         .IsRequired()
@@ -72,6 +124,20 @@ namespace LHA.Mega.EntityFrameworkCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(1);
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTimeOffset?>("LastModificationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("LastModifierId");
 
                     b.Property<string>("MetadataJson")
                         .HasColumnType("jsonb");
@@ -84,19 +150,31 @@ namespace LHA.Mega.EntityFrameworkCore.Migrations
                         .IsRequired()
                         .HasColumnType("bytea");
 
-                    b.Property<DateTimeOffset?>("ProcessedAtUtc")
+                    b.Property<DateTimeOffset?>("ProcessedTimeUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
 
                     b.Property<int>("RetryCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAtUtc")
+                    b.HasIndex("CreationTime")
                         .HasDatabaseName("IX_OutboxMessages_Pending")
-                        .HasFilter("\"ProcessedAtUtc\" IS NULL");
+                        .HasFilter("\"ProcessedTimeUtc\" IS NULL");
 
                     b.ToTable("__OutboxMessages", (string)null);
                 });
@@ -176,6 +254,14 @@ namespace LHA.Mega.EntityFrameworkCore.Migrations
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
 
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("uuid")

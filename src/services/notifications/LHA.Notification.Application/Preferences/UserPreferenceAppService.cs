@@ -15,13 +15,16 @@ public sealed class UserPreferenceAppService : ApplicationService, IUserPreferen
 {
     private readonly IUserPreferenceRepository _preferenceRepository;
     private readonly IUnitOfWorkManager _uowManager;
+    private readonly TimeProvider _timeProvider;
 
     public UserPreferenceAppService(
         IUserPreferenceRepository preferenceRepository,
-        IUnitOfWorkManager uowManager)
+        IUnitOfWorkManager uowManager,
+        TimeProvider timeProvider)
     {
         _preferenceRepository = preferenceRepository;
         _uowManager = uowManager;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
@@ -171,7 +174,7 @@ public sealed class UserPreferenceAppService : ApplicationService, IUserPreferen
         var entity = await _preferenceRepository.GetByUserIdAsync(userId, cancellationToken);
         if (entity?.QuietHours is null || !entity.QuietHours.Enabled) return false;
 
-        var now = TimeOnly.FromDateTime(DateTime.UtcNow);
+        var now = TimeOnly.FromDateTime(_timeProvider.GetUtcNow().UtcDateTime);
         return entity.QuietHours.IsQuietHour(now, entity.Timezone);
     }
 
@@ -191,5 +194,5 @@ public sealed class UserPreferenceAppService : ApplicationService, IUserPreferen
             e.QuietHours.Timezone),
         Timezone: e.Timezone,
         Locale: e.Locale,
-        UpdatedAt: e.LastModificationTime ?? e.CreationTime);
+        LastModificationTime: e.LastModificationTime ?? e.CreationTime);
 }

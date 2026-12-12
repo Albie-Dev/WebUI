@@ -10,7 +10,7 @@ using LHA.UnitOfWork;
 namespace LHA.Identity.Application;
 
 /// <summary>
-/// Application service for <see cref="IdentityRole"/> management.
+/// Application service for <see cref="IdentityRoleEntity"/> management.
 /// </summary>
 public sealed class IdentityRoleAppService : ApplicationService, IIdentityRoleAppService
 {
@@ -161,7 +161,7 @@ public sealed class IdentityRoleAppService : ApplicationService, IIdentityRoleAp
 
     // ─── Mapping ─────────────────────────────────────────────────────
 
-    private static IdentityRoleDto MapToDto(IdentityRole role) => new()
+    private static IdentityRoleDto MapToDto(IdentityRoleEntity role) => new()
     {
         Id = role.Id,
         TenantId = role.TenantId,
@@ -180,7 +180,7 @@ public sealed class IdentityRoleAppService : ApplicationService, IIdentityRoleAp
         DeleterId = role.DeleterId,
     };
 
-    private async Task PublishRoleSecurityStateChangedAsync(IdentityRole role, string reason, CancellationToken ct = default)
+    private async Task PublishRoleSecurityStateChangedAsync(IdentityRoleEntity role, string reason, CancellationToken ct = default)
     {
         var version = await _securityVersionManager.BumpRoleAsync(role.Name, ct);
         await _eventBus.PublishAsync(

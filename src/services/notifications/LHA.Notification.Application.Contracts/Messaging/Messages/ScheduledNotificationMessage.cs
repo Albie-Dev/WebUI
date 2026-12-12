@@ -16,9 +16,9 @@ public record ScheduledNotificationMessage(
     string? ActionUrl,
     Guid? TemplateId,
     Dictionary<string, object> TemplateVariables,
-    DateTimeOffset ScheduledAt,
-    DateTimeOffset? ExpiresAt,
+    DateTimeOffset ScheduledTime,
+    DateTimeOffset? ExpirationTime,
     List<CNotificationChannel> Channels,
     CNotificationChannel PrimaryChannel,
     string? CorrelationId,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreationTime);

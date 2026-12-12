@@ -62,6 +62,7 @@ using (var seedScope = host.Services.CreateScope())
     var userManager = seedScope.ServiceProvider.GetRequiredService<IdentityUserManager>();
     var userRepository = seedScope.ServiceProvider.GetRequiredService<IIdentityUserRepository>();
     var userTenantIndexRepository = seedScope.ServiceProvider.GetRequiredService<IUserTenantIndexRepository>();
+    var timeProvider = seedScope.ServiceProvider.GetRequiredService<TimeProvider>();
 
     using var uow = uowManager.Begin(isTransactional: true);
 
@@ -69,7 +70,7 @@ using (var seedScope = host.Services.CreateScope())
     var adminRoleName = "admin";
     var existingRole = await roleRepository.FindByNormalizedNameAsync(adminRoleName.ToUpperInvariant());
 
-    IdentityRole adminRole;
+    IdentityRoleEntity adminRole;
     if (existingRole is null)
     {
         adminRole = await roleManager.CreateAsync(adminRoleName);
@@ -91,15 +92,16 @@ using (var seedScope = host.Services.CreateScope())
     {
         var adminUser = await userManager.CreateAsync(
             adminUserName, "admin@lienhoaapp.com", "Admin@123456");
-        adminUser.AddRole(adminRole.Id);
+        adminUser.AddRole(adminRole.Id, timeProvider.GetUtcNow());
         await userRepository.InsertAsync(adminUser);
 
         // Create UserTenantIndex for fast cross-tenant lookup
-        var adminIndex = new IdentityUserTenantIndex(
+        var adminIndex = new IdentityUserTenantIndexEntity(
             adminUser.NormalizedUserName,
             adminUser.NormalizedEmail,
             adminUser.Id,
-            adminUser.TenantId);
+            adminUser.TenantId,
+            timeProvider.GetUtcNow());
         await userTenantIndexRepository.InsertAsync(adminIndex);
 
         logger.LogInformation("Admin user '{UserName}' created.", adminUser.UserName);

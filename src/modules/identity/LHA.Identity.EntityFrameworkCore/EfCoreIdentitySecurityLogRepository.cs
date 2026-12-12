@@ -9,7 +9,7 @@ namespace LHA.Identity.EntityFrameworkCore;
 /// EF Core implementation of <see cref="IIdentitySecurityLogRepository"/>.
 /// </summary>
 public sealed class EfCoreIdentitySecurityLogRepository
-    : EfCoreRepository<IdentityDbContext, IdentitySecurityLog, Guid>, IIdentitySecurityLogRepository
+    : EfCoreRepository<IdentityDbContext, IdentitySecurityLogEntity, Guid>, IIdentitySecurityLogRepository
 {
     private static readonly string[] SearchColumns = ["Action", "UserName", "ClientIpAddress"];
 
@@ -17,7 +17,7 @@ public sealed class EfCoreIdentitySecurityLogRepository
         : base(dbContextProvider) { }
 
     /// <inheritdoc />
-    public async Task<List<IdentitySecurityLog>> GetListAsync(
+    public async Task<List<IdentitySecurityLogEntity>> GetListAsync(
         PagingParam paging, SorterParam? sorter = null,
         string? filter = null, Guid? userId = null, string? action = null,
         CancellationToken cancellationToken = default)

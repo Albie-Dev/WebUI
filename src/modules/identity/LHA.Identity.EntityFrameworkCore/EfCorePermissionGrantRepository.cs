@@ -9,7 +9,7 @@ namespace LHA.Identity.EntityFrameworkCore;
 /// EF Core implementation of <see cref="IPermissionGrantRepository"/>.
 /// </summary>
 public sealed class EfCorePermissionGrantRepository
-    : EfCoreRepository<IdentityDbContext, IdentityPermissionGrant, Guid>, IPermissionGrantRepository
+    : EfCoreRepository<IdentityDbContext, IdentityPermissionGrantEntity, Guid>, IPermissionGrantRepository
 {
     private readonly ICurrentTenant _currentTenant;
 
@@ -22,7 +22,7 @@ public sealed class EfCorePermissionGrantRepository
     }
 
     /// <inheritdoc />
-    public async Task<IdentityPermissionGrant?> FindAsync(
+    public async Task<IdentityPermissionGrantEntity?> FindAsync(
         string name, string providerName, string providerKey,
         CancellationToken cancellationToken)
     {
@@ -37,7 +37,7 @@ public sealed class EfCorePermissionGrantRepository
     }
 
     /// <inheritdoc />
-    public async Task<List<IdentityPermissionGrant>> GetListAsync(
+    public async Task<List<IdentityPermissionGrantEntity>> GetListAsync(
         string providerName, string providerKey,
         CancellationToken cancellationToken)
     {
@@ -50,7 +50,7 @@ public sealed class EfCorePermissionGrantRepository
     }
 
     /// <inheritdoc />
-    public async Task<List<IdentityPermissionGrant>> GetListByNameAsync(
+    public async Task<List<IdentityPermissionGrantEntity>> GetListByNameAsync(
         string name, CancellationToken cancellationToken)
     {
         var dbSet = await GetDbSetAsync();
@@ -75,7 +75,7 @@ public sealed class EfCorePermissionGrantRepository
     }
 
     /// <inheritdoc />
-    public async Task<List<IdentityPermissionGrant>> GetGrantsByProvidersAsync(
+    public async Task<List<IdentityPermissionGrantEntity>> GetGrantsByProvidersAsync(
         string providerName, IReadOnlyCollection<string> providerKeys,
         CancellationToken cancellationToken)
     {

@@ -12,9 +12,14 @@ namespace LHA.Notification.Infrastructure.Persistences.Repositories;
 public sealed class EfCoreNotificationRepository
     : EfCoreRepository<NotificationDbContext, NotificationEntity, Guid>, INotificationRepository
 {
-    public EfCoreNotificationRepository(IDbContextProvider<NotificationDbContext> dbContextProvider)
+    private readonly TimeProvider _timeProvider;
+
+    public EfCoreNotificationRepository(
+        IDbContextProvider<NotificationDbContext> dbContextProvider,
+        TimeProvider timeProvider)
         : base(dbContextProvider)
     {
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
@@ -40,10 +45,10 @@ public sealed class EfCoreNotificationRepository
     /// <inheritdoc />
     public async Task<IEnumerable<NotificationEntity>> GetExpiredByTenantAsync(CancellationToken cancellationToken = default)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = _timeProvider.GetUtcNow();
         var dbSet = await GetDbSetAsync();
         return await dbSet
-            .Where(n => n.ExpiresAt != null && n.ExpiresAt < now)
+            .Where(n => n.ExpirationTime != null && n.ExpirationTime < now)
             .ToListAsync(cancellationToken);
     }
 

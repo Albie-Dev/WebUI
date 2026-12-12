@@ -9,10 +9,15 @@ public class ReplayProtectionService
 {
     private readonly INonceStore _nonceStore;
     private readonly int _maxRequestAgeSeconds;
+    private readonly TimeProvider _timeProvider;
 
-    public ReplayProtectionService(INonceStore nonceStore, int maxRequestAgeSeconds = 30)
+    public ReplayProtectionService(
+        INonceStore nonceStore,
+        TimeProvider timeProvider,
+        int maxRequestAgeSeconds = 30)
     {
         _nonceStore = nonceStore;
+        _timeProvider = timeProvider;
         _maxRequestAgeSeconds = maxRequestAgeSeconds;
     }
 
@@ -21,7 +26,7 @@ public class ReplayProtectionService
         if (!long.TryParse(timestampStr, out var timestamp)) return false;
 
         var requestTime = DateTimeOffset.FromUnixTimeSeconds(timestamp);
-        var now = DateTimeOffset.UtcNow;
+        var now = _timeProvider.GetUtcNow();
 
         // Check if timestamp is too old or in the future
         if (Math.Abs((now - requestTime).TotalSeconds) > _maxRequestAgeSeconds)

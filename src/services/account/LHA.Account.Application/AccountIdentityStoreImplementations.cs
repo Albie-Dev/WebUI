@@ -27,6 +27,7 @@ public sealed class AccountUserTenantLookupService : IUserTenantLookupService, I
         using var scope = _scopeFactory.CreateScope();
         var tenantManager = scope.ServiceProvider.GetRequiredService<LHA.TenantManagement.Domain.TenantManager>();
         var tenantRepo = scope.ServiceProvider.GetRequiredService<LHA.TenantManagement.Domain.ITenantRepository>();
+        var timeProvider = scope.ServiceProvider.GetRequiredService<TimeProvider>();
 
         // Fetch permission metadata from Host database before provisioning
         var defRepo = scope.ServiceProvider.GetRequiredService<IPermissionDefinitionRepository>();
@@ -57,7 +58,10 @@ public sealed class AccountUserTenantLookupService : IUserTenantLookupService, I
         // 3. Update the tenant again if the provisioner modified the connection strings
         if (!string.IsNullOrWhiteSpace(newConnString))
         {
-            tenant.AddOrUpdateConnectionString(LHA.Shared.Domain.TenantManagement.TenantConsts.DefaultConnectionStringName, newConnString);
+            tenant.AddOrUpdateConnectionString(
+                LHA.Shared.Domain.TenantManagement.TenantConsts.DefaultConnectionStringName,
+                newConnString,
+                timeProvider.GetUtcNow());
             await tenantRepo.UpdateAsync(tenant, ct);
         }
 

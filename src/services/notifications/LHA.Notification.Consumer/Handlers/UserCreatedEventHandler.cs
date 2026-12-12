@@ -38,7 +38,7 @@ public sealed class UserCreatedEventHandler(
             TemplateId: null,
             TemplateVariables: null,
             Tags: new List<string> { "Welcome", "Onboarding" },
-            ExpiresAt: null,
+            ExpirationTime: null,
             Channels: channels,
             SkipRateLimit: true
         );

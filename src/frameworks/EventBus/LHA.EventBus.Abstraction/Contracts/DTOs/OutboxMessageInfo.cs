@@ -26,11 +26,14 @@ public sealed class OutboxMessageInfo
     /// <summary>Full event metadata for transport headers.</summary>
     public EventMetadata? Metadata { get; init; }
 
+    /// <summary>Tenant that owns this outbox record; null denotes the host.</summary>
+    public Guid? TenantId { get; init; }
+
     /// <summary>UTC time the message was written to the outbox.</summary>
-    public required DateTimeOffset CreatedAtUtc { get; init; }
+    public required DateTimeOffset CreationTimeUtc { get; init; }
 
     /// <summary>UTC time the message was forwarded to the transport (<c>null</c> = pending).</summary>
-    public DateTimeOffset? ProcessedAtUtc { get; set; }
+    public DateTimeOffset? ProcessedTimeUtc { get; set; }
 
     /// <summary>Number of failed delivery attempts.</summary>
     public int RetryCount { get; set; }

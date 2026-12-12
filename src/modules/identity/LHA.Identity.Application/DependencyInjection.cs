@@ -15,6 +15,8 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection AddIdentityApplication(this IServiceCollection services)
     {
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
+
         // Infrastructure implementations
         services.TryAddSingleton<IPasswordHasher, BCryptPasswordHasher>();
         services.TryAddSingleton<ILookupNormalizer, UpperInvariantLookupNormalizer>();

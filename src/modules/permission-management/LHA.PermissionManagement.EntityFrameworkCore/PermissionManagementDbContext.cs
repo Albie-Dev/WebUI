@@ -20,8 +20,8 @@ public sealed class PermissionManagementDbContext
     public DbSet<PermissionTemplateItemEntity> PermissionTemplateItems => Set<PermissionTemplateItemEntity>();
     public DbSet<PermissionGrantEntity> PermissionGrants => Set<PermissionGrantEntity>();
 
-    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
-    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+    public DbSet<OutboxMessageEntity> OutboxMessages => Set<OutboxMessageEntity>();
+    public DbSet<InboxMessageEntity> InboxMessages => Set<InboxMessageEntity>();
 
     public PermissionManagementDbContext(
         DbContextOptions<PermissionManagementDbContext> options)

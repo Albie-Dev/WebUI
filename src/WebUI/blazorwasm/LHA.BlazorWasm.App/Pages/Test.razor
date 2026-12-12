@@ -1,6 +1,7 @@
 @page "/test"
 @using System.Text.Json
 @using LHA.Ddd.Application
+@inject TimeProvider TimeProvider
 
 <PageTitle>API Client Test</PageTitle>
 
@@ -187,7 +188,7 @@ JsonSerializerOptions
                 Success = isSuccess,
                 StatusCode = (System.Net.HttpStatusCode)response.StatusCode,
                 Content = content,
-                Timestamp = DateTime.Now
+                Timestamp = TimeProvider.GetLocalNow().DateTime
             });
         }
         catch (Exception ex)
@@ -197,7 +198,7 @@ JsonSerializerOptions
                 Action = actionName,
                 Success = false,
                 Content = $"Exception: {ex.Message}\n\nStackTrace:\n{ex.StackTrace}",
-                Timestamp = DateTime.Now
+                Timestamp = TimeProvider.GetLocalNow().DateTime
             });
         }
         finally

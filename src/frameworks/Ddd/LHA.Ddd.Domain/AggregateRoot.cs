@@ -25,10 +25,11 @@ public abstract class AggregateRoot<TKey> : Entity<TKey>, IHasDomainEvents, IHas
     /// Raises a domain event on this aggregate root.
     /// </summary>
     /// <param name="domainEvent">The domain event to raise.</param>
-    protected void AddDomainEvent(IDomainEvent domainEvent)
+    /// <param name="occurredAt">The UTC instant the event occurred.</param>
+    protected void AddDomainEvent(IDomainEvent domainEvent, DateTimeOffset occurredAt)
     {
         ArgumentNullException.ThrowIfNull(domainEvent);
-        _domainEvents.Add(new DomainEventRecord(domainEvent, TimeProvider.System.GetUtcNow()));
+        _domainEvents.Add(new DomainEventRecord(domainEvent, occurredAt));
     }
 
     /// <inheritdoc />

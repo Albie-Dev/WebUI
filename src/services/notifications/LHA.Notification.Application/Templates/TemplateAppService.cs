@@ -12,13 +12,16 @@ public sealed class TemplateAppService : ApplicationService, ITemplateService
 {
     private readonly ITemplateRepository _templateRepository;
     private readonly IUnitOfWorkManager _uowManager;
+    private readonly TimeProvider _timeProvider;
 
     public TemplateAppService(
         ITemplateRepository templateRepository,
-        IUnitOfWorkManager uowManager)
+        IUnitOfWorkManager uowManager,
+        TimeProvider timeProvider)
     {
         _templateRepository = templateRepository;
         _uowManager = uowManager;
+        _timeProvider = timeProvider;
     }
 
     public async Task<TemplateDto> CreateAsync(CreateTemplateDto request, Guid tenantId, CancellationToken cancellationToken = default)
@@ -152,7 +155,8 @@ public sealed class TemplateAppService : ApplicationService, ITemplateService
         if (!int.TryParse(version, out var versionNumber))
             versionNumber = entity.Versions.Count + 1;
 
-        var versionEntity = new TemplateVersionEntity(versionNumber, locale, channel, bodyTemplate);
+        var versionEntity = new TemplateVersion(
+            versionNumber, locale, channel, bodyTemplate, _timeProvider.GetUtcNow());
         versionEntity.SetSubjectTemplate(subjectTemplate);
         versionEntity.SetHtmlTemplate(htmlTemplate);
         versionEntity.SetPushTitle(pushTitle);
@@ -219,11 +223,11 @@ public sealed class TemplateAppService : ApplicationService, ITemplateService
         IsSystem: e.IsSystem,
         DefaultLocale: e.DefaultLocale,
         Tags: e.Tags,
-        CreatedAt: e.CreationTime,
-        UpdatedAt: e.LastModificationTime ?? e.CreationTime,
+        CreationTime: e.CreationTime,
+        LastModificationTime: e.LastModificationTime ?? e.CreationTime,
         Versions: e.Versions.Select(MapVersionToDto).ToList());
 
-    private static TemplateVersionDto MapVersionToDto(TemplateVersionEntity v) => new(
+    private static TemplateVersionDto MapVersionToDto(TemplateVersion v) => new(
         Version: v.Version,
         Locale: v.Locale,
         Channel: v.Channel,
@@ -239,5 +243,5 @@ public sealed class TemplateAppService : ApplicationService, ITemplateService
             x.DefaultValue,
             x.Description)).ToList(),
         IsDefault: v.IsDefault,
-        CreatedAt: v.CreatedAt);
+        CreationTime: v.CreationTime);
 }

@@ -63,10 +63,10 @@ public sealed record RecurringJobDefinition
     public string TimeZoneId { get; init; } = "UTC";
 
     /// <summary>When the job last executed (null if never).</summary>
-    public DateTimeOffset? LastExecutedAt { get; init; }
+    public DateTimeOffset? LastExecutionTime { get; init; }
 
     /// <summary>When the job is next scheduled to execute (null if paused/removed).</summary>
-    public DateTimeOffset? NextExecutionAt { get; init; }
+    public DateTimeOffset? NextExecutionTime { get; init; }
 
     /// <summary>Current status.</summary>
     public RecurringJobStatus Status { get; init; } = RecurringJobStatus.Active;

@@ -67,16 +67,16 @@ public partial class DateTimeRangePicker<TInner> : PickerBase<DateRange<TInner>>
             else
             {
                 EndState.CurrentMonth = StartState.CurrentMonth.AddMonths(1);
-                SetTimeState(EndState, DateTime.Today.AddHours(17));
+                SetTimeState(EndState, CurrentDate.Date.AddHours(17));
             }
         }
         else
         {
-            var now = DateTime.Now;
+            var now = CurrentDate;
             StartState.CurrentMonth = new DateTime(now.Year, now.Month, 1);
             EndState.CurrentMonth = StartState.CurrentMonth.AddMonths(1);
-            SetTimeState(StartState, DateTime.Today.AddHours(9));
-            SetTimeState(EndState, DateTime.Today.AddHours(17));
+            SetTimeState(StartState, CurrentDate.Date.AddHours(9));
+            SetTimeState(EndState, CurrentDate.Date.AddHours(17));
         }
     }
 

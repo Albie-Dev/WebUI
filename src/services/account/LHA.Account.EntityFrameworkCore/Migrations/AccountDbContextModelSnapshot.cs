@@ -17,7 +17,7 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.8")
+                .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -345,7 +345,7 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Audit_PropertyChange", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.EntityFrameworkCore.InboxMessage", b =>
+            modelBuilder.Entity("LHA.EntityFrameworkCore.InboxMessageEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
@@ -355,6 +355,22 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<DateTimeOffset>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("DeleterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("DeleterId");
+
+                    b.Property<DateTimeOffset?>("DeletionTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("DeletionTime");
+
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");
 
@@ -363,11 +379,34 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<DateTimeOffset?>("ProcessedAtUtc")
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTimeOffset?>("LastModificationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("LastModifierId");
+
+                    b.Property<DateTimeOffset?>("ProcessedTimeUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("ReceivedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
 
                     b.HasKey("Id");
 
@@ -378,13 +417,26 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Event_Inbox", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.EntityFrameworkCore.OutboxMessage", b =>
+            modelBuilder.Entity("LHA.EntityFrameworkCore.OutboxMessageEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("DeleterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("DeleterId");
+
+                    b.Property<DateTimeOffset?>("DeletionTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("DeletionTime");
 
                     b.Property<string>("EventName")
                         .IsRequired()
@@ -395,6 +447,20 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(1);
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTimeOffset?>("LastModificationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("LastModifierId");
 
                     b.Property<string>("MetadataJson")
                         .HasColumnType("jsonb");
@@ -407,24 +473,36 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .IsRequired()
                         .HasColumnType("bytea");
 
-                    b.Property<DateTimeOffset?>("ProcessedAtUtc")
+                    b.Property<DateTimeOffset?>("ProcessedTimeUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
 
                     b.Property<int>("RetryCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAtUtc")
+                    b.HasIndex("CreationTime")
                         .HasDatabaseName("IX_OutboxMessages_Pending")
-                        .HasFilter("\"ProcessedAtUtc\" IS NULL");
+                        .HasFilter("\"ProcessedTimeUtc\" IS NULL");
 
                     b.ToTable("Event_Outbox", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityClaimType", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityClaimTypeEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -496,6 +574,14 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.Property<bool>("Required")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
                     b.Property<int>("ValueType")
                         .HasColumnType("integer");
 
@@ -507,7 +593,7 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Auth_ClaimType", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityPermissionGrant", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityPermissionGrantEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -544,7 +630,36 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Auth_PermissionGrant", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityRole", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityRoleClaimEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClaimType")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ClaimValue")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("Auth_RoleClaim", (string)null);
+                });
+
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityRoleEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -612,6 +727,14 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
                     b.Property<int>("Status")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -628,36 +751,7 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Auth_Role", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityRoleClaim", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("ClaimType")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("ClaimValue")
-                        .IsRequired()
-                        .HasMaxLength(1024)
-                        .HasColumnType("character varying(1024)");
-
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RoleId");
-
-                    b.ToTable("Auth_RoleClaim", (string)null);
-                });
-
-            modelBuilder.Entity("LHA.Identity.Domain.IdentitySecurityLog", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentitySecurityLogEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -730,7 +824,36 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Auth_SecurityLog", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUser", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserClaimEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ClaimType")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ClaimValue")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Auth_UserClaim", (string)null);
+                });
+
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -822,6 +945,14 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
 
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -857,36 +988,7 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Auth_User", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserClaim", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("ClaimType")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("ClaimValue")
-                        .IsRequired()
-                        .HasMaxLength(1024)
-                        .HasColumnType("character varying(1024)");
-
-                    b.Property<Guid?>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("Auth_UserClaim", (string)null);
-                });
-
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserLogin", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserLoginEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -921,7 +1023,7 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Auth_UserLogin", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserRole", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserRoleEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -944,7 +1046,7 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Auth_UserRole", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserTenantIndex", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserTenantIndexEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -987,13 +1089,13 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Auth_UserTenantIndex", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserToken", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserTokenEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset?>("ExpiresAt")
+                    b.Property<DateTimeOffset?>("ExpirationTime")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<long>("IssuedAtUnixSeconds")
@@ -1173,6 +1275,14 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
                     b.Property<string>("ServiceName")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -1269,6 +1379,14 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
@@ -1297,7 +1415,7 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.ToTable("Permission_TemplateItem", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantConnectionString", b =>
+            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantConnectionStringEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1388,6 +1506,14 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
                     b.Property<int>("Status")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -1428,45 +1554,45 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityRoleClaim", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityRoleClaimEntity", b =>
                 {
-                    b.HasOne("LHA.Identity.Domain.IdentityRole", null)
+                    b.HasOne("LHA.Identity.Domain.IdentityRoleEntity", null)
                         .WithMany("Claims")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserClaim", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserClaimEntity", b =>
                 {
-                    b.HasOne("LHA.Identity.Domain.IdentityUser", null)
+                    b.HasOne("LHA.Identity.Domain.IdentityUserEntity", null)
                         .WithMany("Claims")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserLogin", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserLoginEntity", b =>
                 {
-                    b.HasOne("LHA.Identity.Domain.IdentityUser", null)
+                    b.HasOne("LHA.Identity.Domain.IdentityUserEntity", null)
                         .WithMany("Logins")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserRole", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserRoleEntity", b =>
                 {
-                    b.HasOne("LHA.Identity.Domain.IdentityUser", null)
+                    b.HasOne("LHA.Identity.Domain.IdentityUserEntity", null)
                         .WithMany("Roles")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserToken", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserTokenEntity", b =>
                 {
-                    b.HasOne("LHA.Identity.Domain.IdentityUser", null)
+                    b.HasOne("LHA.Identity.Domain.IdentityUserEntity", null)
                         .WithMany("Tokens")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1491,7 +1617,7 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantConnectionString", b =>
+            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantConnectionStringEntity", b =>
                 {
                     b.HasOne("LHA.TenantManagement.Domain.TenantEntity", null)
                         .WithMany("ConnectionStrings")
@@ -1512,12 +1638,12 @@ namespace LHA.Account.EntityFrameworkCore.Migrations
                     b.Navigation("PropertyChanges");
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityRole", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityRoleEntity", b =>
                 {
                     b.Navigation("Claims");
                 });
 
-            modelBuilder.Entity("LHA.Identity.Domain.IdentityUser", b =>
+            modelBuilder.Entity("LHA.Identity.Domain.IdentityUserEntity", b =>
                 {
                     b.Navigation("Claims");
 

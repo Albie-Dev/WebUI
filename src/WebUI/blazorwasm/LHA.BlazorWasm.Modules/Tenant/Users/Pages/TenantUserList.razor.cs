@@ -15,16 +15,11 @@ public partial class TenantUserList : LHAComponentBase
     private GetIdentityUsersInput _input = new() { PageSize = 20, PageNumber = 1 };
     private long _totalCount;
 
-    private List<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems = [];
-
-    protected override void OnInitialized()
-    {
-        _breadcrumbItems =
-        [
-            new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
-            new() { Text = L("Menu.Tenant.Users"), Icon = "bi bi-people" }
-        ];
-    }
+    private IReadOnlyList<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems =>
+    [
+        new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
+        new() { Text = L("Menu.Tenant.Users"), Icon = "bi bi-people" }
+    ];
 
     private async Task<DataTableResponse<IdentityUserDto>> GetDataTableResponseAsync(DataTableRequest request)
     {

@@ -79,6 +79,7 @@ public partial class Section : LHAComponentBase
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
         _internalExpanded = DefaultExpanded;
     }
 

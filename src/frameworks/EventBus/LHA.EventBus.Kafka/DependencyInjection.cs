@@ -70,6 +70,7 @@ public static class DependencyInjection
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<EventBusOptions>>(),
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<KafkaEventBusOptions>>(),
                 sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KafkaEventConsumerBackgroundService>>(),
+                sp.GetRequiredService<TimeProvider>(),
                 topic));
 
         return services;

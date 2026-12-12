@@ -22,7 +22,15 @@ public abstract record IntegrationEvent : IIntegrationEvent
     public Guid EventId { get; init; } = Guid.CreateVersion7();
 
     /// <inheritdoc />
-    public DateTimeOffset OccurredAtUtc { get; init; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset OccurredTimeUtc { get; set; }
+
+    public void EnsureOccurredTimeUtc(DateTimeOffset occurredTimeUtc)
+    {
+        if (OccurredTimeUtc == default)
+        {
+            OccurredTimeUtc = occurredTimeUtc;
+        }
+    }
 
     /// <inheritdoc />
     public int Version { get; init; } = 1;

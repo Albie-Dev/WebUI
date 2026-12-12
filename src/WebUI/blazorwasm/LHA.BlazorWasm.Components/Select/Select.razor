@@ -81,7 +81,7 @@
          @onclick:stopPropagation="true">
         @if (Searchable)
         {
-            <SelectSearch Placeholder="Search..." SearchText="@State.SearchText" OnSearch="HandleSearch" />
+            <SelectSearch Placeholder="@L("Common.Search")" SearchText="@State.SearchText" OnSearch="HandleSearch" />
         }
 
         @if (State.IsLoading)
@@ -106,7 +106,7 @@
         }
         else if (OnLoadPage == null && !FilteredOptions.Any())
         {
-            <div class="select-no-data">No data found</div>
+            <div class="select-no-data">@L("Common.NoData")</div>
         }
         else
         {

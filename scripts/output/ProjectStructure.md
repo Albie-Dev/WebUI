@@ -288,13 +288,13 @@ _Generated automatically on 2026-03-23 11:22:37_
 |   |   |   |   +-- IHasCurrentUnitOfWork.cs
 |   |   |   |   +-- IHasEventInbox.cs
 |   |   |   |   +-- IHasEventOutbox.cs
-|   |   |   |   +-- InboxMessage.cs
+|   |   |   |   +-- InboxMessageEntity.cs
 |   |   |   |   +-- LHA.EntityFrameworkCore.csproj
 |   |   |   |   +-- LhaDbContext.cs
 |   |   |   |   +-- LhaDbContextConfigurationContext.cs
 |   |   |   |   +-- LhaDbContextOptions.cs
 |   |   |   |   +-- ModelBuilderEventBusExtensions.cs
-|   |   |   |   +-- OutboxMessage.cs
+|   |   |   |   +-- OutboxMessageEntity.cs
 |   |   |   |   +-- QueryableExtensions.cs
 |   |   |   |   +-- ServiceCollectionExtensions.cs
 |   |   |   |   \-- UnitOfWorkDbContextProvider.cs
@@ -552,11 +552,31 @@ _Generated automatically on 2026-03-23 11:22:37_
 |   |   |   |   +-- LHA.AuditLog.Consumer.csproj
 |   |   |   |   \-- Program.cs
 |   |   |   +-- LHA.AuditLog.Domain
-|   |   |   |   +-- AuditLogActionEntity.cs
-|   |   |   |   +-- AuditLogEntity.cs
-|   |   |   |   +-- EntityChangeEntity.cs
-|   |   |   |   +-- EntityPropertyChangeEntity.cs
-|   |   |   |   +-- IAuditLogRepository.cs
+|   |   |   |   +-- AuditLogActions
+|   |   |   |   |   +-- Entities
+|   |   |   |   |   |   \-- AuditLogActionEntity.cs
+|   |   |   |   |   \-- Repositories
+|   |   |   |   |       \-- IAuditLogActionRepository.cs
+|   |   |   |   +-- AuditLogPipelines
+|   |   |   |   |   +-- Entities
+|   |   |   |   |   |   \-- AuditLogPipelineEntity.cs
+|   |   |   |   |   \-- Repositories
+|   |   |   |   |       \-- IAuditLogPipelineRepository.cs
+|   |   |   |   +-- AuditLogs
+|   |   |   |   |   +-- Entities
+|   |   |   |   |   |   \-- AuditLogEntity.cs
+|   |   |   |   |   \-- Repositories
+|   |   |   |   |       \-- IAuditLogRepository.cs
+|   |   |   |   +-- EntityChangeProperties
+|   |   |   |   |   +-- Entities
+|   |   |   |   |   |   \-- EntityPropertyChangeEntity.cs
+|   |   |   |   |   \-- Repositories
+|   |   |   |   |       \-- IEntityPropertyChangeRepository.cs
+|   |   |   |   +-- EntityChanges
+|   |   |   |   |   +-- Entities
+|   |   |   |   |   |   \-- EntityChangeEntity.cs
+|   |   |   |   |   \-- Repositories
+|   |   |   |   |       \-- IEntityChangeRepository.cs
 |   |   |   |   \-- LHA.AuditLog.Domain.csproj
 |   |   |   +-- LHA.AuditLog.Domain.Shared
 |   |   |   |   +-- AuditLogConsts.cs
@@ -615,22 +635,49 @@ _Generated automatically on 2026-03-23 11:22:37_
 |   |   |   |   +-- Program.cs
 |   |   |   |   \-- Worker.cs
 |   |   |   +-- LHA.Identity.Domain
-|   |   |   |   +-- IdentityClaimType.cs
-|   |   |   |   +-- IdentityDomainEvents.cs
-|   |   |   |   +-- IdentityPermissionGrant.cs
-|   |   |   |   +-- IdentityRole.cs
-|   |   |   |   +-- IdentityRoleManager.cs
-|   |   |   |   +-- IdentitySecurityLog.cs
-|   |   |   |   +-- IdentityServiceAbstractions.cs
-|   |   |   |   +-- IdentityUser.cs
-|   |   |   |   +-- IdentityUserManager.cs
-|   |   |   |   +-- IdentityUserSubEntities.cs
-|   |   |   |   +-- IIdentityClaimTypeRepository.cs
-|   |   |   |   +-- IIdentityRoleRepository.cs
-|   |   |   |   +-- IIdentitySecurityLogRepository.cs
-|   |   |   |   +-- IIdentityUserRepository.cs
-|   |   |   |   +-- IPermissionGrantRepository.cs
-|   |   |   |   \-- LHA.Identity.Domain.csproj
+|   |   |   |   +-- ClaimTypes
+|   |   |   |   |   +-- Entities
+|   |   |   |   |   |   \-- IdentityClaimTypeEntity.cs
+|   |   |   |   |   \-- Repositories
+|   |   |   |   |       \-- IIdentityClaimTypeRepository.cs
+|   |   |   |   +-- LHA.Identity.Domain.csproj
+|   |   |   |   +-- Permissions
+|   |   |   |   |   +-- Entities
+|   |   |   |   |   |   \-- IdentityPermissionGrantEntity.cs
+|   |   |   |   |   \-- Repositories
+|   |   |   |   |       \-- IPermissionGrantRepository.cs
+|   |   |   |   +-- Roles
+|   |   |   |   |   +-- Entities
+|   |   |   |   |   |   +-- IdentityRoleClaimEntity.cs
+|   |   |   |   |   |   \-- IdentityRoleEntity.cs
+|   |   |   |   |   +-- DomainEvents
+|   |   |   |   |   |   \-- RoleDomainEvents.cs
+|   |   |   |   |   +-- Repositories
+|   |   |   |   |   |   \-- IIdentityRoleRepository.cs
+|   |   |   |   |   \-- Services
+|   |   |   |   |       \-- IdentityRoleManager.cs
+|   |   |   |   +-- SecurityLogs
+|   |   |   |   |   +-- Entities
+|   |   |   |   |   |   \-- IdentitySecurityLogEntity.cs
+|   |   |   |   |   \-- Repositories
+|   |   |   |   |       \-- IIdentitySecurityLogRepository.cs
+|   |   |   |   +-- Services
+|   |   |   |   |   \-- IdentityServiceAbstractions.cs
+|   |   |   |   \-- Users
+|   |   |   |       +-- Entities
+|   |   |   |       |   +-- IdentityUserClaimEntity.cs
+|   |   |   |       |   +-- IdentityUserEntity.cs
+|   |   |   |       |   +-- IdentityUserLoginEntity.cs
+|   |   |   |       |   +-- IdentityUserRoleEntity.cs
+|   |   |   |       |   +-- IdentityUserTenantIndexEntity.cs
+|   |   |   |       |   \-- IdentityUserTokenEntity.cs
+|   |   |   |       +-- DomainEvents
+|   |   |   |       |   \-- UserDomainEvents.cs
+|   |   |   |       +-- Repositories
+|   |   |   |       |   +-- IIdentityUserRepository.cs
+|   |   |   |       |   \-- IUserTenantIndexRepository.cs
+|   |   |   |       \-- Services
+|   |   |   |           \-- IdentityUserManager.cs
 |   |   |   +-- LHA.Identity.Domain.Shared
 |   |   |   |   +-- Localization
 |   |   |   |   |   +-- Identity
@@ -760,12 +807,17 @@ _Generated automatically on 2026-03-23 11:22:37_
 |   |       |   +-- Program.cs
 |   |       |   \-- Worker.cs
 |   |       +-- LHA.TenantManagement.Domain
-|   |       |   +-- ITenantRepository.cs
 |   |       |   +-- LHA.TenantManagement.Domain.csproj
-|   |       |   +-- Tenant.cs
-|   |       |   +-- TenantConnectionString.cs
-|   |       |   +-- TenantDomainEvents.cs
-|   |       |   \-- TenantManager.cs
+|   |       |   \-- Tenants
+|   |       |       +-- Entities
+|   |       |       |   +-- TenantConnectionStringEntity.cs
+|   |       |       |   \-- TenantEntity.cs
+|   |       |       +-- DomainEvents
+|   |       |       |   \-- TenantDomainEvents.cs
+|   |       |       +-- Repositories
+|   |       |       |   \-- ITenantRepository.cs
+|   |       |       \-- Services
+|   |       |           \-- TenantManager.cs
 |   |       +-- LHA.TenantManagement.Domain.Shared
 |   |       |   +-- CMultiTenancyDatabaseStyle.cs
 |   |       |   +-- LHA.TenantManagement.Domain.Shared.csproj
@@ -934,9 +986,10 @@ _Generated automatically on 2026-03-23 11:22:37_
 |   |       |   \-- LHA.Movie.Cron.csproj
 |   |       +-- LHA.Movie.Domain
 |   |       |   +-- Actors
-|   |       |   |   +-- ActorAliasEntity.cs
-|   |       |   |   +-- ActorAliasTranslationEntity.cs
-|   |       |   |   \-- ActorEntity.cs
+|   |       |   |   \-- Entities
+|   |       |   |       +-- ActorAliasEntity.cs
+|   |       |   |       +-- ActorAliasTranslationEntity.cs
+|   |       |   |       \-- ActorEntity.cs
 |   |       |   \-- LHA.Movie.Domain.csproj
 |   |       +-- LHA.Movie.Domain.Shared
 |   |       |   \-- LHA.Movie.Domain.Shared.csproj

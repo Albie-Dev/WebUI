@@ -47,8 +47,8 @@ public sealed class DeviceConfiguration : IEntityTypeConfiguration<DeviceEntity>
 
         b.Property(e => e.IsActive).IsRequired().HasDefaultValue(true);
 
-        b.Property(e => e.LastSeenAt).IsRequired();
-        b.Property(e => e.RegisteredAt).IsRequired();
+        b.Property(e => e.LastSeenTime).IsRequired();
+        b.Property(e => e.RegistrationTime).IsRequired();
 
         b.HasIndex(e => e.TenantId);
         b.HasIndex(e => e.UserId);

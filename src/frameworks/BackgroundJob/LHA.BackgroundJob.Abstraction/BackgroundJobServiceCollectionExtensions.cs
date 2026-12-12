@@ -23,6 +23,7 @@ public static class BackgroundJobServiceCollectionExtensions
             services.Configure(configure);
         }
 
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         services.TryAddSingleton<IBackgroundJobSerializer, JsonBackgroundJobSerializer>();
         services.TryAddSingleton<IBackgroundJobExecuter, BackgroundJobExecuter>();
         services.TryAddSingleton<IBackgroundJobManager, NullBackgroundJobManager>();

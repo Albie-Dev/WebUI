@@ -18,27 +18,27 @@ public sealed class IdentityDbContext
     : LhaDbContext<IdentityDbContext>, IHasEventOutbox, IHasEventInbox
 {
     // ─── Aggregate roots ─────────────────────────────────────────────
-    public DbSet<IdentityUser> Users => Set<IdentityUser>();
-    public DbSet<IdentityRole> Roles => Set<IdentityRole>();
-    public DbSet<IdentityClaimType> ClaimTypes => Set<IdentityClaimType>();
+    public DbSet<IdentityUserEntity> Users => Set<IdentityUserEntity>();
+    public DbSet<IdentityRoleEntity> Roles => Set<IdentityRoleEntity>();
+    public DbSet<IdentityClaimTypeEntity> ClaimTypes => Set<IdentityClaimTypeEntity>();
 
     // ─── Sub-entities ────────────────────────────────────────────────
-    public DbSet<IdentityUserRole> UserRoles => Set<IdentityUserRole>();
-    public DbSet<IdentityUserClaim> UserClaims => Set<IdentityUserClaim>();
-    public DbSet<IdentityUserLogin> UserLogins => Set<IdentityUserLogin>();
-    public DbSet<IdentityUserToken> UserTokens => Set<IdentityUserToken>();
-    public DbSet<IdentityRoleClaim> RoleClaims => Set<IdentityRoleClaim>();
+    public DbSet<IdentityUserRoleEntity> UserRoles => Set<IdentityUserRoleEntity>();
+    public DbSet<IdentityUserClaimEntity> UserClaims => Set<IdentityUserClaimEntity>();
+    public DbSet<IdentityUserLoginEntity> UserLogins => Set<IdentityUserLoginEntity>();
+    public DbSet<IdentityUserTokenEntity> UserTokens => Set<IdentityUserTokenEntity>();
+    public DbSet<IdentityRoleClaimEntity> RoleClaims => Set<IdentityRoleClaimEntity>();
 
     // ─── Standalone entities ─────────────────────────────────────────
-    public DbSet<IdentitySecurityLog> SecurityLogs => Set<IdentitySecurityLog>();
-    public DbSet<IdentityPermissionGrant> PermissionGrants => Set<IdentityPermissionGrant>();
-    public DbSet<IdentityUserTenantIndex> UserTenantIndexes => Set<IdentityUserTenantIndex>();
+    public DbSet<IdentitySecurityLogEntity> SecurityLogs => Set<IdentitySecurityLogEntity>();
+    public DbSet<IdentityPermissionGrantEntity> PermissionGrants => Set<IdentityPermissionGrantEntity>();
+    public DbSet<IdentityUserTenantIndexEntity> UserTenantIndexes => Set<IdentityUserTenantIndexEntity>();
 
     // ─── Outbox / Inbox ──────────────────────────────────────────────
     /// <inheritdoc />
-    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<OutboxMessageEntity> OutboxMessages => Set<OutboxMessageEntity>();
     /// <inheritdoc />
-    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+    public DbSet<InboxMessageEntity> InboxMessages => Set<InboxMessageEntity>();
 
     public IdentityDbContext(DbContextOptions<IdentityDbContext> options)
         : base(options)

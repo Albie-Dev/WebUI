@@ -14,6 +14,6 @@ public record TemplateDetailDto(
     bool IsSystem,
     string DefaultLocale,
     List<string> Tags,
-    DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt,
+    DateTimeOffset CreationTime,
+    DateTimeOffset LastModificationTime,
     List<TemplateVersionDto> Versions);

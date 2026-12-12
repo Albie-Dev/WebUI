@@ -21,18 +21,18 @@ using LHA.Notification.Domain.Shared;
 /// <param name="ActionUrl"></param>
 /// <param name="TemplateId"></param>
 /// <param name="TemplateVariables"></param>
-/// <param name="ScheduledAt"></param>
-/// <param name="ExpiresAt"></param>
-/// <param name="SentAt"></param>
-/// <param name="DeliveredAt"></param>
-/// <param name="ReadAt"></param>
-/// <param name="FailedAt"></param>
+/// <param name="ScheduledTime"></param>
+/// <param name="ExpirationTime"></param>
+/// <param name="SentTime"></param>
+/// <param name="DeliveryTime"></param>
+/// <param name="ReadTime"></param>
+/// <param name="FailureTime"></param>
 /// <param name="RetryCount"></param>
 /// <param name="MaxRetries"></param>
 /// <param name="Channels"></param>
 /// <param name="Tags"></param>
-/// <param name="CreatedAt"></param>
-/// <param name="UpdatedAt"></param>
+/// <param name="CreationTime"></param>
+/// <param name="LastModificationTime"></param>
 /// <param name="UnreadCount"></param>
 /// <param name="HasNextPage"></param>
 public record NotificationDetailDto(
@@ -52,17 +52,17 @@ public record NotificationDetailDto(
     string? ActionUrl,
     string? TemplateId,
     Dictionary<string, object> TemplateVariables,
-    DateTimeOffset? ScheduledAt,
-    DateTimeOffset? ExpiresAt,
-    DateTimeOffset? SentAt,
-    DateTimeOffset? DeliveredAt,
-    DateTimeOffset? ReadAt,
-    DateTimeOffset? FailedAt,
+    DateTimeOffset? ScheduledTime,
+    DateTimeOffset? ExpirationTime,
+    DateTimeOffset? SentTime,
+    DateTimeOffset? DeliveryTime,
+    DateTimeOffset? ReadTime,
+    DateTimeOffset? FailureTime,
     int RetryCount,
     int MaxRetries,
     List<NotificationChannelDto> Channels,
     List<string> Tags,
-    DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt,
+    DateTimeOffset CreationTime,
+    DateTimeOffset LastModificationTime,
     int UnreadCount,
     bool HasNextPage);

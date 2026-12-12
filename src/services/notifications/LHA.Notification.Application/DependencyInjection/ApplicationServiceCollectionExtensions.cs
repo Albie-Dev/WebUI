@@ -8,6 +8,7 @@ using LHA.Notification.Application.Services;
 using LHA.Notification.Application.Statistics;
 using LHA.Notification.Application.Templates;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace LHA.Notification.Application.DependencyInjection
 {
@@ -15,6 +16,7 @@ namespace LHA.Notification.Application.DependencyInjection
     {
         public static IServiceCollection AddNotificationApplication(this IServiceCollection services)
         {
+            services.TryAddSingleton<TimeProvider>(TimeProvider.System);
             services.AddScoped<IChannelConfigurationStore, ChannelConfigurationStore>();
             services.AddScoped<INotificationService, NotificationAppService>();
 

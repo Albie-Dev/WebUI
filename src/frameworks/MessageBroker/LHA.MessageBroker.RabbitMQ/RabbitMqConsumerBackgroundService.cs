@@ -23,6 +23,7 @@ public sealed class RabbitMqConsumerBackgroundService<T> : BackgroundService whe
     private readonly RabbitMqOptions _globalOptions;
     private readonly RabbitMqSubscriptionOptions _subscription;
     private readonly ILogger<RabbitMqConsumerBackgroundService<T>> _logger;
+    private readonly TimeProvider _timeProvider;
 
     public RabbitMqConsumerBackgroundService(
         RabbitMqConnectionManager connectionManager,
@@ -30,7 +31,8 @@ public sealed class RabbitMqConsumerBackgroundService<T> : BackgroundService whe
         IServiceScopeFactory scopeFactory,
         IOptions<RabbitMqOptions> globalOptions,
         RabbitMqSubscriptionOptions subscription,
-        ILogger<RabbitMqConsumerBackgroundService<T>> logger)
+        ILogger<RabbitMqConsumerBackgroundService<T>> logger,
+        TimeProvider timeProvider)
     {
         _connectionManager = connectionManager;
         _serializer = serializer;
@@ -38,6 +40,7 @@ public sealed class RabbitMqConsumerBackgroundService<T> : BackgroundService whe
         _globalOptions = globalOptions.Value;
         _subscription = subscription;
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -289,7 +292,7 @@ public sealed class RabbitMqConsumerBackgroundService<T> : BackgroundService whe
             Destination = _subscription.Queue,
             Timestamp = args.BasicProperties.Timestamp.UnixTime > 0
                 ? DateTimeOffset.FromUnixTimeSeconds(args.BasicProperties.Timestamp.UnixTime)
-                : DateTimeOffset.UtcNow,
+                : _timeProvider.GetUtcNow(),
             Headers = headers,
             BrokerMetadata = new Dictionary<string, object>
             {

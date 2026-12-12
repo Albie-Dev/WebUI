@@ -1,5 +1,8 @@
 using LHA.Account.EntityFrameworkCore;
+using LHA.Account.Migrator.Seeding;
 using LHA.Auditing;
+using LHA.Identity.Application;
+using LHA.Identity.Domain;
 using LHA.MultiTenancy;
 using LHA.MultiTenancy.Provisioning;
 using LHA.TenantManagement.Domain;
@@ -26,7 +29,11 @@ builder.Services.AddLHAMultiTenancy();
 builder.Services.AddLHAUnitOfWork();
 builder.Services.AddLHAAuditLogging();
 
-// -- Only EntityFrameworkCore modules (no Application layer) ---------
+// -- Composite Account modules ---------------------------------------
+builder.Services.AddSingleton<IPasswordHasher, BCryptPasswordHasher>();
+builder.Services.AddSingleton<ILookupNormalizer, UpperInvariantLookupNormalizer>();
+builder.Services.AddTransient<IdentityUserManager>();
+builder.Services.AddTransient<IdentityRoleManager>();
 builder.Services.AddAccountEntityFrameworkCore(connectionString);
 builder.Services.AddTenantManagementEntityFrameworkCore(options =>
 {
@@ -141,6 +148,12 @@ try
             }
         }
     }
+
+    // -- 4. Seed the unified Account database --------------------------
+    // The Account host serves Identity, Tenant Management, Audit Log and
+    // Permission Management from this database, so their seed data must be
+    // created here rather than in the standalone module databases.
+    await DataSeederOrchestrator.RunAsync(host.Services, logger);
 
     logger.LogInformation("✓ All migrations completed successfully!");
 }

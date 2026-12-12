@@ -13,5 +13,5 @@ public record DeviceDto(
     string Locale,
     string Timezone,
     bool IsActive,
-    DateTimeOffset LastSeenAt,
-    DateTimeOffset RegisteredAt);
+    DateTimeOffset LastSeenTime,
+    DateTimeOffset RegistrationTime);

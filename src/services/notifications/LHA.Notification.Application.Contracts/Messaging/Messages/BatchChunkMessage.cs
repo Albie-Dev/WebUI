@@ -8,7 +8,7 @@ public record BatchChunkMessage(
     CNotificationChannel PrimaryChannel,
     Guid? TemplateId,
     Dictionary<string, object>? TemplateVariables,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreationTime);
 
 public record BatchRecipientMessage(
     string RecipientId,

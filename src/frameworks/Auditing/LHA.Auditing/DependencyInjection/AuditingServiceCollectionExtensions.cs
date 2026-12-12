@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using LHA.Auditing.Interceptors;
 using Castle.DynamicProxy;
 using LHA.Ddd.Application;
+using LHA.Core.Time;
 
 namespace LHA.Auditing;
 
@@ -36,7 +37,7 @@ internal static class AuditingServiceCollectionExtensions
         services.TryAddSingleton<IAuditUserProvider, NullAuditUserProvider>();
         services.TryAddSingleton<IAuditingStore, LoggingAuditingStore>();
         services.TryAddSingleton<IAuditSerializer, JsonAuditSerializer>();
-        services.TryAddSingleton(TimeProvider.System);
+        services.AddLHATimeProvider();
         services.TryAddScoped<IAuditingManager, AuditingManager>();
         services.TryAddTransient<IAuditPropertySetter, AuditPropertySetter>();
 

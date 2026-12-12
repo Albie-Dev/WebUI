@@ -22,4 +22,19 @@ public interface IEfCoreRepository<TEntity, in TKey> : IRepository<TEntity, TKey
     /// Gets the <see cref="DbSet{TEntity}"/> for direct query access.
     /// </summary>
     Task<DbSet<TEntity>> GetDbSetAsync();
+
+    /// <summary>
+    /// Physically deletes an entity, bypassing soft-delete behavior where supported.
+    /// </summary>
+    Task HardDeleteAsync(TEntity entity, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Physically deletes an entity by its identifier, bypassing soft-delete behavior where supported.
+    /// </summary>
+    Task HardDeleteAsync(TKey id, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Physically deletes multiple entities, bypassing soft-delete behavior where supported.
+    /// </summary>
+    Task HardDeleteManyAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);
 }

@@ -16,19 +16,22 @@ public sealed class QuartzBackgroundJobManager : IBackgroundJobManager
     private readonly BackgroundJobOptions _jobOptions;
     private readonly QuartzBackgroundJobOptions _quartzOptions;
     private readonly ILogger<QuartzBackgroundJobManager> _logger;
+    private readonly TimeProvider _timeProvider;
 
     public QuartzBackgroundJobManager(
         ISchedulerFactory schedulerFactory,
         IBackgroundJobSerializer serializer,
         IOptions<BackgroundJobOptions> jobOptions,
         IOptions<QuartzBackgroundJobOptions> quartzOptions,
-        ILogger<QuartzBackgroundJobManager> logger)
+        ILogger<QuartzBackgroundJobManager> logger,
+        TimeProvider timeProvider)
     {
         _schedulerFactory = schedulerFactory;
         _serializer = serializer;
         _jobOptions = jobOptions.Value;
         _quartzOptions = quartzOptions.Value;
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
@@ -61,7 +64,7 @@ public sealed class QuartzBackgroundJobManager : IBackgroundJobManager
 
         if (delay.HasValue && delay.Value > TimeSpan.Zero)
         {
-            triggerBuilder.StartAt(DateTimeOffset.UtcNow.Add(delay.Value));
+            triggerBuilder.StartAt(_timeProvider.GetUtcNow().Add(delay.Value));
         }
         else
         {

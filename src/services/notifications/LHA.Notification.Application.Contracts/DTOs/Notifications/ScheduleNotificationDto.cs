@@ -15,7 +15,7 @@ public record ScheduleNotificationDto(
     Guid? TemplateId,
     Dictionary<string, object>? TemplateVariables,
     List<string>? Tags,
-    DateTimeOffset ScheduledAt,
-    DateTimeOffset? ExpiresAt,
+    DateTimeOffset ScheduledTime,
+    DateTimeOffset? ExpirationTime,
     List<CNotificationChannel>? Channels,
     bool SkipRateLimit);

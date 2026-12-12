@@ -41,7 +41,7 @@ public static class NotificationBackgroundJobEndpoints
                 LastJobState = job.LastJobState,
                 LastJobId = job.LastJobId,
                 TimeZoneId = job.TimeZoneId,
-                CreatedAt = job.CreatedAt,
+                CreationTime = job.CreatedAt,
                 Error = job.Error,
                 RetryAttempt = job.RetryAttempt,
                 Removed = job.Removed,
@@ -97,7 +97,7 @@ public static class NotificationBackgroundJobEndpoints
                 JobId = x.Key,
                 Method = x.Value.Job?.Method.Name,
                 ExceptionDetails = x.Value.ExceptionDetails,
-                FailedAt = x.Value.FailedAt
+                FailureTime = x.Value.FailedAt
             }).ToList();
 
             return Results.Ok(ApiResponse<List<FailedJobDto>>.Ok(result));
@@ -150,7 +150,7 @@ public static class NotificationBackgroundJobEndpoints
             {
                 Name = s.Name,
                 WorkersCount = s.WorkersCount,
-                StartedAt = s.StartedAt,
+                StartTime = s.StartedAt,
                 Queues = s.Queues?.ToList() ?? new List<string>(),
                 Heartbeat = s.Heartbeat
             }).ToList();
@@ -169,16 +169,16 @@ public static class NotificationBackgroundJobEndpoints
             {
                 JobMethod = details.Job?.Method.Name,
                 LoadExceptionMessage = details.LoadException?.Message,
-                CreatedAt = details.CreatedAt,
+                CreationTime = details.CreatedAt,
                 Properties = details.Properties?.ToDictionary(k => k.Key, v => v.Value?.ToString() ?? string.Empty) ?? new(),
                 History = details.History?.Select(h => new StateHistoryDto
                 {
                     StateName = h.StateName,
-                    CreatedAt = h.CreatedAt,
+                    CreationTime = h.CreatedAt,
                     Reason = h.Reason,
                     Data = h.Data?.ToDictionary(k => k.Key, v => v.Value) ?? new()
                 }).ToList() ?? new(),
-                ExpireAt = details.ExpireAt
+                ExpirationTime = details.ExpireAt
             };
             return Results.Ok(ApiResponse<JobDetailsDto>.Ok(result));
         })

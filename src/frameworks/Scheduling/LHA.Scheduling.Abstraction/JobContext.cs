@@ -33,7 +33,7 @@ public sealed class JobContext
     public int RetryAttempt { get; init; }
 
     /// <summary>UTC timestamp when the job execution started.</summary>
-    public DateTimeOffset StartedAt { get; init; } = DateTimeOffset.UtcNow;
+    public required DateTimeOffset StartTime { get; init; }
 
     /// <summary>Cancellation token signaled when the job should abort.</summary>
     public CancellationToken CancellationToken { get; init; }

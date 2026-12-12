@@ -13,8 +13,8 @@ public record BatchDto(
     long FailedCount,
     long PendingCount,
     Guid? TemplateId,
-    DateTimeOffset? ScheduledAt,
-    DateTimeOffset? StartedAt,
-    DateTimeOffset? CompletedAt,
-    DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset? ScheduledTime,
+    DateTimeOffset? StartTime,
+    DateTimeOffset? CompletionTime,
+    DateTimeOffset CreationTime,
+    DateTimeOffset LastModificationTime);

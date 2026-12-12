@@ -22,10 +22,10 @@ public sealed class AccountDbContext
     : LhaDbContext<AccountDbContext>, IHasEventOutbox, IHasEventInbox
 {
     /// <inheritdoc />
-    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<OutboxMessageEntity> OutboxMessages => Set<OutboxMessageEntity>();
 
     /// <inheritdoc />
-    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+    public DbSet<InboxMessageEntity> InboxMessages => Set<InboxMessageEntity>();
 
     private readonly LHA.EntityFrameworkCore.Auditing.DataAuditingSaveChangesInterceptor? _auditInterceptor;
     private readonly Microsoft.Extensions.Options.IOptions<AuditLogEntityFrameworkCoreOptions>? _auditOptions;
@@ -78,21 +78,21 @@ public sealed class AccountDbContext
         // ─── Override table names with Account Service conventions ───
 
         // Identity (Auth)
-        modelBuilder.Entity<Identity.Domain.IdentityUser>().ToTable(DbSchemeConsts.Auth.User);
-        modelBuilder.Entity<Identity.Domain.IdentityUserRole>().ToTable(DbSchemeConsts.Auth.UserRole);
-        modelBuilder.Entity<Identity.Domain.IdentityUserClaim>().ToTable(DbSchemeConsts.Auth.UserClaim);
-        modelBuilder.Entity<Identity.Domain.IdentityUserLogin>().ToTable(DbSchemeConsts.Auth.UserLogin);
-        modelBuilder.Entity<Identity.Domain.IdentityUserToken>().ToTable(DbSchemeConsts.Auth.UserToken);
-        modelBuilder.Entity<Identity.Domain.IdentityRole>().ToTable(DbSchemeConsts.Auth.Role);
-        modelBuilder.Entity<Identity.Domain.IdentityRoleClaim>().ToTable(DbSchemeConsts.Auth.RoleClaim);
-        modelBuilder.Entity<Identity.Domain.IdentityClaimType>().ToTable(DbSchemeConsts.Auth.ClaimType);
-        modelBuilder.Entity<Identity.Domain.IdentitySecurityLog>().ToTable(DbSchemeConsts.Auth.SecurityLog);
-        modelBuilder.Entity<Identity.Domain.IdentityPermissionGrant>().ToTable(DbSchemeConsts.Auth.PermissionGrant);
-        modelBuilder.Entity<Identity.Domain.IdentityUserTenantIndex>().ToTable(DbSchemeConsts.Auth.UserTenantIndex);
+        modelBuilder.Entity<Identity.Domain.IdentityUserEntity>().ToTable(DbSchemeConsts.Auth.User);
+        modelBuilder.Entity<Identity.Domain.IdentityUserRoleEntity>().ToTable(DbSchemeConsts.Auth.UserRole);
+        modelBuilder.Entity<Identity.Domain.IdentityUserClaimEntity>().ToTable(DbSchemeConsts.Auth.UserClaim);
+        modelBuilder.Entity<Identity.Domain.IdentityUserLoginEntity>().ToTable(DbSchemeConsts.Auth.UserLogin);
+        modelBuilder.Entity<Identity.Domain.IdentityUserTokenEntity>().ToTable(DbSchemeConsts.Auth.UserToken);
+        modelBuilder.Entity<Identity.Domain.IdentityRoleEntity>().ToTable(DbSchemeConsts.Auth.Role);
+        modelBuilder.Entity<Identity.Domain.IdentityRoleClaimEntity>().ToTable(DbSchemeConsts.Auth.RoleClaim);
+        modelBuilder.Entity<Identity.Domain.IdentityClaimTypeEntity>().ToTable(DbSchemeConsts.Auth.ClaimType);
+        modelBuilder.Entity<Identity.Domain.IdentitySecurityLogEntity>().ToTable(DbSchemeConsts.Auth.SecurityLog);
+        modelBuilder.Entity<Identity.Domain.IdentityPermissionGrantEntity>().ToTable(DbSchemeConsts.Auth.PermissionGrant);
+        modelBuilder.Entity<Identity.Domain.IdentityUserTenantIndexEntity>().ToTable(DbSchemeConsts.Auth.UserTenantIndex);
 
         // Tenant Management
         modelBuilder.Entity<TenantManagement.Domain.TenantEntity>().ToTable(DbSchemeConsts.Tenant.Main);
-        modelBuilder.Entity<TenantManagement.Domain.TenantConnectionString>().ToTable(DbSchemeConsts.Tenant.ConnectionString);
+        modelBuilder.Entity<TenantManagement.Domain.TenantConnectionStringEntity>().ToTable(DbSchemeConsts.Tenant.ConnectionString);
 
         // Audit Log
         modelBuilder.Entity<AuditLog.Domain.AuditLogEntity>().ToTable(DbSchemeConsts.Audit.Log);
@@ -109,8 +109,8 @@ public sealed class AccountDbContext
         modelBuilder.Entity<PermissionManagement.Domain.PermissionGrants.PermissionGrantEntity>().ToTable(DbSchemeConsts.Permission.Grant);
 
         // Event Bus
-        modelBuilder.Entity<OutboxMessage>().ToTable(DbSchemeConsts.Event.Outbox);
-        modelBuilder.Entity<InboxMessage>().ToTable(DbSchemeConsts.Event.Inbox);
+        modelBuilder.Entity<OutboxMessageEntity>().ToTable(DbSchemeConsts.Event.Outbox);
+        modelBuilder.Entity<InboxMessageEntity>().ToTable(DbSchemeConsts.Event.Inbox);
 
         // Apply global query filters after all entities are configured in the ModelBuilder
         ApplyGlobalFilters(modelBuilder);

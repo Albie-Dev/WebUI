@@ -11,13 +11,16 @@ public sealed class BatchAppService : ApplicationService, IBatchService
 {
     private readonly INotificationBatchRepository _batchRepository;
     private readonly IUnitOfWorkManager _uowManager;
+    private readonly TimeProvider _timeProvider;
 
     public BatchAppService(
         INotificationBatchRepository batchRepository,
-        IUnitOfWorkManager uowManager)
+        IUnitOfWorkManager uowManager,
+        TimeProvider timeProvider)
     {
         _batchRepository = batchRepository;
         _uowManager = uowManager;
+        _timeProvider = timeProvider;
     }
 
     public async Task<BatchDto> CreateAsync(CreateBatchDto request, Guid tenantId, CancellationToken cancellationToken = default)
@@ -28,7 +31,7 @@ public sealed class BatchAppService : ApplicationService, IBatchService
             name: request.Name,
             templateId: request.TemplateId?.ToString());
 
-        entity.SetRecipients(request.Recipients.Count);
+        entity.SetRecipients(request.Recipients.Count, _timeProvider.GetUtcNow());
 
         await _batchRepository.InsertAsync(entity, cancellationToken);
         await uow.CompleteAsync();
@@ -41,7 +44,7 @@ public sealed class BatchAppService : ApplicationService, IBatchService
         await using var uow = _uowManager.Begin(new UnitOfWorkOptions { IsTransactional = true });
 
         var entity = await _batchRepository.GetAsync(id, cancellationToken);
-        entity.StartProcessing();
+        entity.StartProcessing(_timeProvider.GetUtcNow());
         await _batchRepository.UpdateAsync(entity, cancellationToken);
         await uow.CompleteAsync();
 
@@ -53,7 +56,7 @@ public sealed class BatchAppService : ApplicationService, IBatchService
         await using var uow = _uowManager.Begin(new UnitOfWorkOptions { IsTransactional = true });
 
         var entity = await _batchRepository.GetAsync(id, cancellationToken);
-        entity.Fail("Cancelled by user");
+        entity.Fail("Cancelled by user", _timeProvider.GetUtcNow());
         await _batchRepository.UpdateAsync(entity, cancellationToken);
         await uow.CompleteAsync();
 
@@ -75,9 +78,9 @@ public sealed class BatchAppService : ApplicationService, IBatchService
             : 0;
 
         TimeSpan? estimatedRemaining = null;
-        if (entity.StartedAt.HasValue && entity.SentCount > 0)
+        if (entity.StartTime.HasValue && entity.SentCount > 0)
         {
-            var elapsed = DateTimeOffset.UtcNow - entity.StartedAt.Value;
+            var elapsed = _timeProvider.GetUtcNow() - entity.StartTime.Value;
             var rate = entity.SentCount / elapsed.TotalSeconds;
             if (rate > 0)
                 estimatedRemaining = TimeSpan.FromSeconds(entity.PendingCount / rate);
@@ -94,8 +97,8 @@ public sealed class BatchAppService : ApplicationService, IBatchService
             FailedCount: entity.FailedCount,
             PendingCount: entity.PendingCount,
             ProgressPercentage: progressPct,
-            StartedAt: entity.StartedAt,
-            CompletedAt: entity.CompletedAt,
+            StartTime: entity.StartTime,
+            CompletionTime: entity.CompletionTime,
             EstimatedTimeRemaining: estimatedRemaining);
     }
 
@@ -140,9 +143,9 @@ public sealed class BatchAppService : ApplicationService, IBatchService
         FailedCount: e.FailedCount,
         PendingCount: e.PendingCount,
         TemplateId: Guid.TryParse(e.TemplateId, out var tid) ? tid : null,
-        ScheduledAt: e.ScheduledAt,
-        StartedAt: e.StartedAt,
-        CompletedAt: e.CompletedAt,
-        CreatedAt: e.CreationTime,
-        UpdatedAt: e.LastModificationTime ?? e.CreationTime);
+        ScheduledTime: e.ScheduledTime,
+        StartTime: e.StartTime,
+        CompletionTime: e.CompletionTime,
+        CreationTime: e.CreationTime,
+        LastModificationTime: e.LastModificationTime ?? e.CreationTime);
 }

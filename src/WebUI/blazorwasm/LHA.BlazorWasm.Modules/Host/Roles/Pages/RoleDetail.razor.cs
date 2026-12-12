@@ -36,7 +36,12 @@ public partial class RoleDetail : LHAComponentBase
     private bool _isPermissionsDialogVisible;
     private bool _hasRoleChanges;
     private bool _hasUserPermissionChanges;
-    private List<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems = [];
+    private IReadOnlyList<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems =>
+    [
+        new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
+        new() { Text = L("Menu.Host.Roles"), Href = "/host/roles", Icon = "bi bi-shield-lock" },
+        new() { Text = L("Common.Detail"), Icon = "bi bi-info-circle" }
+    ];
 
     // User Assignment & Removal
     private bool _isAssignUserDialogVisible;
@@ -51,13 +56,6 @@ public partial class RoleDetail : LHAComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-        _breadcrumbItems = new List<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel>
-        {
-            new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
-            new() { Text = L("Menu.Host.Roles"), Href = "/host/roles", Icon = "bi bi-shield-lock" },
-            new() { Text = L("Common.Detail"), Icon = "bi bi-info-circle" }
-        };
-
         await LoadRoleAsync();
         await LoadPermissionDefinitionsAsync();
         await LoadRolePermissionsAsync();

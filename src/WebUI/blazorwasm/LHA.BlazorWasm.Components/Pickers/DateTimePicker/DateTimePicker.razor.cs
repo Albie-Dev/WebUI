@@ -33,7 +33,7 @@ public partial class DateTimePicker<TValue> : PickerBase<TValue>
         }
         else if (!_internalValue.HasValue && dt == null)
         {
-            _internalValue = DateTime.Today;
+            _internalValue = CurrentDate.Date;
             SyncStateWithInternalValue();
         }
     }
@@ -72,7 +72,7 @@ public partial class DateTimePicker<TValue> : PickerBase<TValue>
         if (Min.HasValue && date < Min.Value.Date) return Task.CompletedTask;
         if (Max.HasValue && date > Max.Value.Date) return Task.CompletedTask;
 
-        var time = _internalValue ?? DateTime.Now;
+        var time = _internalValue ?? CurrentDate;
         _internalValue = new DateTime(date.Year, date.Month, date.Day, time.Hour, time.Minute, 0);
 
         StateHasChanged();
@@ -88,7 +88,7 @@ public partial class DateTimePicker<TValue> : PickerBase<TValue>
             if (State.AmPm == "AM" && h == 12) h = 0;
         }
 
-        var baseDate = _internalValue ?? DateTime.Today;
+        var baseDate = _internalValue ?? CurrentDate.Date;
         _internalValue = new DateTime(baseDate.Year, baseDate.Month, baseDate.Day, h, State.SelectedMinute, 0);
 
         StateHasChanged();

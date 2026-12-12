@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using LHA.MultiTenancy;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,6 +22,8 @@ internal sealed class InMemoryEventBus : IEventBus
     private readonly EventBusOptions _options;
     private readonly IOutboxStore _outboxStore;
     private readonly ILogger<InMemoryEventBus> _logger;
+    private readonly TimeProvider _timeProvider;
+    private readonly ICurrentTenant _currentTenant;
 
     // Cache handler types per event type to avoid repeated reflection
     private static readonly ConcurrentDictionary<Type, Type> HandlerTypeCache = new();
@@ -30,12 +33,16 @@ internal sealed class InMemoryEventBus : IEventBus
         IEventNameResolver nameResolver,
         IOptions<EventBusOptions> options,
         IOutboxStore outboxStore,
+        TimeProvider timeProvider,
+        ICurrentTenant currentTenant,
         ILogger<InMemoryEventBus>? logger = null)
     {
         _serviceProvider = serviceProvider;
         _nameResolver = nameResolver;
         _options = options.Value;
         _outboxStore = outboxStore;
+        _timeProvider = timeProvider;
+        _currentTenant = currentTenant;
         _logger = logger ?? NullLogger<InMemoryEventBus>.Instance;
     }
 
@@ -51,6 +58,8 @@ internal sealed class InMemoryEventBus : IEventBus
         where TEvent : class
     {
         ArgumentNullException.ThrowIfNull(@event);
+        if (@event is IntegrationEvent integrationEvent)
+            integrationEvent.EnsureOccurredTimeUtc(_timeProvider.GetUtcNow());
 
         var eventName = _nameResolver.GetName(typeof(TEvent));
         var eventVersion = _nameResolver.GetVersion(typeof(TEvent));
@@ -120,7 +129,8 @@ internal sealed class InMemoryEventBus : IEventBus
             EventVersion = metadata.EventVersion,
             Payload = payload,
             Metadata = metadata,
-            CreatedAtUtc = DateTimeOffset.UtcNow,
+            TenantId = metadata.TenantId,
+            CreationTimeUtc = _timeProvider.GetUtcNow(),
             PartitionKey = options.PartitionKey ?? metadata.PartitionKey
         };
 
@@ -137,10 +147,10 @@ internal sealed class InMemoryEventBus : IEventBus
             EventName = eventName,
             EventVersion = eventVersion,
             EventId = integrationEvent?.EventId ?? Guid.CreateVersion7(),
-            OccurredAtUtc = integrationEvent?.OccurredAtUtc ?? DateTimeOffset.UtcNow,
+            OccurredTimeUtc = integrationEvent?.OccurredTimeUtc ?? _timeProvider.GetUtcNow(),
             CorrelationId = options.CorrelationId ?? integrationEvent?.CorrelationId,
             CausationId = options.CausationId ?? integrationEvent?.CausationId,
-            TenantId = integrationEvent?.TenantId,
+            TenantId = integrationEvent?.TenantId ?? _currentTenant.Id,
             PartitionKey = options.PartitionKey ?? integrationEvent?.PartitionKey,
             Region = options.TargetRegion ?? integrationEvent?.Region ?? _options.CurrentRegion,
             Source = integrationEvent?.Source ?? _options.ApplicationName,

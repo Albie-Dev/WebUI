@@ -23,6 +23,8 @@
     "AuditLog.ChangeType.Created": "Thêm mới",
     "AuditLog.ChangeType.Updated": "Cập nhật",
     "AuditLog.ChangeType.Deleted": "Xóa",
+    "AuditLog.ChangeType.HardDeleted": "Xóa vĩnh viễn",
+    "AuditLog.ChangeType.Restored": "Khôi phục",
     "AuditLog.PropertyName": "Thuộc tính",
     "AuditLog.OriginalValue": "Giá trị cũ",
     "AuditLog.NewValue": "Giá trị mới",

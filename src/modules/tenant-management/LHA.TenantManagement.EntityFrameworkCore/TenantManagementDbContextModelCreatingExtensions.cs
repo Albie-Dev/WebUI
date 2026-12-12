@@ -12,7 +12,7 @@ namespace LHA.TenantManagement.EntityFrameworkCore;
 public static class TenantManagementDbContextModelCreatingExtensions
 {
     /// <summary>
-    /// Configures the <see cref="TenantEntity"/> and <see cref="TenantConnectionString"/> entity types
+    /// Configures the <see cref="TenantEntity"/> and <see cref="TenantConnectionStringEntity"/> entity types
     /// with proper columns, indices, constraints, and conventions.
     /// </summary>
     public static void ConfigureTenantManagement(this ModelBuilder modelBuilder)
@@ -58,7 +58,7 @@ public static class TenantManagementDbContextModelCreatingExtensions
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         });
 
-        modelBuilder.Entity<TenantConnectionString>(b =>
+        modelBuilder.Entity<TenantConnectionStringEntity>(b =>
         {
             b.ToTable("Tenant_ConnectionString");
             b.HasKey(cs => cs.Id);

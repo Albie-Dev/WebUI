@@ -15,6 +15,9 @@ public interface IAuditPropertySetter
     /// <summary>Sets <see cref="IHasDeletionTime.DeletionTime"/>, <see cref="ISoftDelete.IsDeleted"/>, and <see cref="IDeletionAuditedObject.DeleterId"/>.</summary>
     void SetDeletionProperties(object targetObject);
 
+    /// <summary>Sets restoration audit properties and clears current deletion audit properties.</summary>
+    void SetRestorationProperties(object targetObject);
+
     /// <summary>Increments <see cref="IHasEntityVersion.EntityVersion"/>.</summary>
     void IncrementEntityVersionProperty(object targetObject);
 }

@@ -47,7 +47,7 @@ public sealed class TaxDeterminationResultEntityConfiguration : IEntityTypeConfi
         b.Property(e => e.ReasonNarrative)
             .HasMaxLength(TaxDbConsts.MaxReasonNarrativeLength);
 
-        b.Property(e => e.DeterminedAt).IsRequired();
+        b.Property(e => e.DeterminationTime).IsRequired();
 
         b.Property(e => e.TaxEngineVersion)
             .IsRequired()
@@ -70,6 +70,6 @@ public sealed class TaxDeterminationResultEntityConfiguration : IEntityTypeConfi
 
         b.HasIndex(e => e.RequestId);
         b.HasIndex(e => e.TaxingJurisdictionId);
-        b.HasIndex(e => e.DeterminedAt);
+        b.HasIndex(e => e.DeterminationTime);
     }
 }

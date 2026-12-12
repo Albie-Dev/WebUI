@@ -26,6 +26,7 @@ public abstract class LhaDbContext<TDbContext> : DbContext, IHasCurrentUnitOfWor
 {
     private readonly IAuditPropertySetter? _auditPropertySetter;
     private readonly ICurrentTenant? _currentTenant;
+    private readonly HashSet<object> _hardDeletedEntities = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>
     /// The current <see cref="IUnitOfWork"/>, if one is active.
@@ -100,6 +101,7 @@ public abstract class LhaDbContext<TDbContext> : DbContext, IHasCurrentUnitOfWor
         BeforeSaveChanges();
         var result = await base.SaveChangesAsync(cancellationToken);
         AfterSaveChanges();
+        _hardDeletedEntities.Clear();
         return result;
     }
 
@@ -109,7 +111,29 @@ public abstract class LhaDbContext<TDbContext> : DbContext, IHasCurrentUnitOfWor
         BeforeSaveChanges();
         var result = base.SaveChanges();
         AfterSaveChanges();
+        _hardDeletedEntities.Clear();
         return result;
+    }
+
+    /// <summary>
+    /// Marks an entity for physical deletion, bypassing the normal soft-delete behavior.
+    /// Use only when permanent removal is intended.
+    /// </summary>
+    public void HardDelete(object entity)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        _hardDeletedEntities.Add(entity);
+        Entry(entity).State = EntityState.Deleted;
+    }
+
+    /// <summary>
+    /// Marks entities for physical deletion, bypassing the normal soft-delete behavior.
+    /// </summary>
+    public void HardDeleteRange(IEnumerable<object> entities)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        foreach (var entity in entities)
+            HardDelete(entity);
     }
 
     /// <summary>
@@ -139,6 +163,8 @@ public abstract class LhaDbContext<TDbContext> : DbContext, IHasCurrentUnitOfWor
                     break;
 
                 case EntityState.Modified:
+                    if (IsRestored(entry))
+                        _auditPropertySetter?.SetRestorationProperties(entry.Entity);
                     _auditPropertySetter?.SetModificationProperties(entry.Entity);
                     _auditPropertySetter?.IncrementEntityVersionProperty(entry.Entity);
                     UpdateConcurrencyStamp(entry);
@@ -388,6 +414,9 @@ public abstract class LhaDbContext<TDbContext> : DbContext, IHasCurrentUnitOfWor
     /// </summary>
     private void HandleSoftDelete(EntityEntry entry)
     {
+        if (_hardDeletedEntities.Contains(entry.Entity))
+            return;
+
         if (entry.Entity is not ISoftDelete)
             return;
 
@@ -396,5 +425,15 @@ public abstract class LhaDbContext<TDbContext> : DbContext, IHasCurrentUnitOfWor
         _auditPropertySetter?.SetDeletionProperties(entry.Entity);
         _auditPropertySetter?.IncrementEntityVersionProperty(entry.Entity);
         UpdateConcurrencyStamp(entry);
+    }
+
+    private static bool IsRestored(EntityEntry entry)
+    {
+        if (entry.Entity is not ISoftDelete)
+            return false;
+
+        var isDeletedProperty = entry.Property(nameof(ISoftDelete.IsDeleted));
+        return isDeletedProperty.OriginalValue is true
+            && isDeletedProperty.CurrentValue is false;
     }
 }

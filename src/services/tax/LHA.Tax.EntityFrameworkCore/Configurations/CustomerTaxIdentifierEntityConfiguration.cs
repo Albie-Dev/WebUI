@@ -24,7 +24,7 @@ public sealed class CustomerTaxIdentifierEntityConfiguration : IEntityTypeConfig
             .HasConversion<byte>()
             .HasColumnType("tinyint");
 
-        b.Property(e => e.LastVerifiedAt);
+        b.Property(e => e.LastVerificationTime);
 
         b.Property(e => e.VerificationResponse)
             .HasMaxLength(TaxDbConsts.MaxVerificationResponseLength);

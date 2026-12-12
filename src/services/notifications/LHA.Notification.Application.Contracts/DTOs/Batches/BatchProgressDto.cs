@@ -13,6 +13,6 @@ public record BatchProgressDto(
     long FailedCount,
     long PendingCount,
     double ProgressPercentage,
-    DateTimeOffset? StartedAt,
-    DateTimeOffset? CompletedAt,
+    DateTimeOffset? StartTime,
+    DateTimeOffset? CompletionTime,
     TimeSpan? EstimatedTimeRemaining);

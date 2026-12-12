@@ -10,6 +10,7 @@ public partial class Topbar : LHAComponentBase, IDisposable
 {
     [Inject] public ITopbarService TopbarService { get; set; } = default!;
     [Inject] public AuthenticationStateProvider AuthStateProvider { get; set; } = default!;
+    [Inject] public TimeProvider TimeProvider { get; set; } = default!;
 
     [Parameter] public RenderFragment? LeftContent { get; set; }
     [Parameter] public RenderFragment? CenterContent { get; set; }
@@ -86,7 +87,7 @@ public partial class Topbar : LHAComponentBase, IDisposable
             _dotNetHelper = DotNetObjectReference.Create(this);
             try
             {
-                _jsModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/_content/LHA.BlazorWasm.Components/js/topbar.js?t={DateTime.Now.Ticks}");
+                _jsModule = await JS.InvokeAsync<IJSObjectReference>("import", $"/_content/LHA.BlazorWasm.Components/js/topbar.js?t={TimeProvider.GetLocalNow().Ticks}");
                 if (!_isDisposed)
                 {
                     await _jsModule.InvokeVoidAsync("initTopbar", _dotNetHelper);

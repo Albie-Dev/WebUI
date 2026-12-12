@@ -11,7 +11,7 @@ namespace LHA.Identity.EntityFrameworkCore;
 /// EF Core implementation of <see cref="IIdentityRoleRepository"/>.
 /// </summary>
 public sealed class EfCoreIdentityRoleRepository
-    : EfCoreRepository<IdentityDbContext, IdentityRole, Guid>, IIdentityRoleRepository
+    : EfCoreRepository<IdentityDbContext, IdentityRoleEntity, Guid>, IIdentityRoleRepository
 {
     private readonly ICurrentTenant _currentTenant;
     private static readonly string[] SearchColumns = ["Name"];
@@ -25,7 +25,7 @@ public sealed class EfCoreIdentityRoleRepository
     }
 
     /// <inheritdoc />
-    public override async Task<IdentityRole?> FindAsync(Guid id, CancellationToken cancellationToken = default)
+    public override async Task<IdentityRoleEntity?> FindAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var dbSet = await GetDbSetAsync();
         return await dbSet
@@ -34,7 +34,7 @@ public sealed class EfCoreIdentityRoleRepository
     }
 
     /// <inheritdoc />
-    public async Task<IdentityRole?> FindByNormalizedNameAsync(
+    public async Task<IdentityRoleEntity?> FindByNormalizedNameAsync(
         string normalizedName, CancellationToken cancellationToken)
     {
         var dbSet = await GetDbSetAsync();
@@ -45,7 +45,7 @@ public sealed class EfCoreIdentityRoleRepository
     }
 
     /// <inheritdoc />
-    public async Task<List<IdentityRole>> GetListAsync(
+    public async Task<List<IdentityRoleEntity>> GetListAsync(
         PagingParam paging,
         SorterParam? sorter = null,
         string? filter = null,
@@ -77,7 +77,7 @@ public sealed class EfCoreIdentityRoleRepository
     }
 
     /// <inheritdoc />
-    public async Task<List<IdentityRole>> GetDefaultRolesAsync(CancellationToken cancellationToken)
+    public async Task<List<IdentityRoleEntity>> GetDefaultRolesAsync(CancellationToken cancellationToken)
     {
         var dbSet = await GetDbSetAsync();
         return await dbSet
@@ -86,7 +86,7 @@ public sealed class EfCoreIdentityRoleRepository
     }
 
     /// <inheritdoc />
-    public async Task<List<IdentityRole>> GetListByIdsAsync(
+    public async Task<List<IdentityRoleEntity>> GetListByIdsAsync(
         IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         var idList = ids.ToList();

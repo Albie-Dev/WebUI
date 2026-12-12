@@ -23,6 +23,8 @@
     "AuditLog.ChangeType.Created": "Created",
     "AuditLog.ChangeType.Updated": "Updated",
     "AuditLog.ChangeType.Deleted": "Deleted",
+    "AuditLog.ChangeType.HardDeleted": "Permanently deleted",
+    "AuditLog.ChangeType.Restored": "Restored",
     "AuditLog.PropertyName": "Property",
     "AuditLog.OriginalValue": "Original Value",
     "AuditLog.NewValue": "New Value",

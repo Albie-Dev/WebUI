@@ -7,9 +7,9 @@ public record NotificationChannelDto(
     CDeliveryStatus Status,
     CProviderType ProviderType,
     string? ExternalId,
-    DateTimeOffset? SentAt,
-    DateTimeOffset? DeliveredAt,
-    DateTimeOffset? FailedAt,
+    DateTimeOffset? SentTime,
+    DateTimeOffset? DeliveryTime,
+    DateTimeOffset? FailureTime,
     string? FailureReason,
     int RetryCount,
     Dictionary<string, string> Metadata);

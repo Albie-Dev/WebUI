@@ -20,13 +20,13 @@ public sealed class DefaultBackgroundJobManager : IBackgroundJobManager
         IBackgroundJobSerializer serializer,
         IOptions<BackgroundJobOptions> jobOptions,
         IOptions<BackgroundJobWorkerOptions> workerOptions,
-        TimeProvider? timeProvider = null)
+        TimeProvider timeProvider)
     {
         _store = store;
         _serializer = serializer;
         _jobOptions = jobOptions;
         _workerOptions = workerOptions;
-        _timeProvider = timeProvider ?? TimeProvider.System;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />

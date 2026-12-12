@@ -19,8 +19,8 @@ public static class IdentityDbContextModelCreatingExtensions
         // Ignore the in-memory domain event wrapper
         modelBuilder.Ignore<LHA.Ddd.Domain.DomainEventRecord>();
 
-        // ─── IdentityUser ────────────────────────────────────────────
-        modelBuilder.Entity<IdentityUser>(b =>
+        // ─── IdentityUserEntity ────────────────────────────────────────────
+        modelBuilder.Entity<IdentityUserEntity>(b =>
         {
             b.ToTable("IdentityUsers");
             b.ConfigureByConvention();
@@ -103,8 +103,8 @@ public static class IdentityDbContextModelCreatingExtensions
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         });
 
-        // ─── IdentityUserRole ────────────────────────────────────────
-        modelBuilder.Entity<IdentityUserRole>(b =>
+        // ─── IdentityUserRoleEntity ────────────────────────────────────────
+        modelBuilder.Entity<IdentityUserRoleEntity>(b =>
         {
             b.ToTable("IdentityUserRoles");
             b.HasKey(ur => ur.Id);
@@ -112,8 +112,8 @@ public static class IdentityDbContextModelCreatingExtensions
             b.HasIndex(ur => new { ur.UserId, ur.RoleId }).IsUnique();
         });
 
-        // ─── IdentityUserClaim ───────────────────────────────────────
-        modelBuilder.Entity<IdentityUserClaim>(b =>
+        // ─── IdentityUserClaimEntity ───────────────────────────────────────
+        modelBuilder.Entity<IdentityUserClaimEntity>(b =>
         {
             b.ToTable("IdentityUserClaims");
             b.HasKey(uc => uc.Id);
@@ -128,8 +128,8 @@ public static class IdentityDbContextModelCreatingExtensions
             b.HasIndex(uc => uc.UserId);
         });
 
-        // ─── IdentityUserLogin ───────────────────────────────────────
-        modelBuilder.Entity<IdentityUserLogin>(b =>
+        // ─── IdentityUserLoginEntity ───────────────────────────────────────
+        modelBuilder.Entity<IdentityUserLoginEntity>(b =>
         {
             b.ToTable("IdentityUserLogins");
             b.HasKey(ul => ul.Id);
@@ -148,8 +148,8 @@ public static class IdentityDbContextModelCreatingExtensions
             b.HasIndex(ul => new { ul.LoginProvider, ul.ProviderKey });
         });
 
-        // ─── IdentityUserToken ───────────────────────────────────────
-        modelBuilder.Entity<IdentityUserToken>(b =>
+        // ─── IdentityUserTokenEntity ───────────────────────────────────────
+        modelBuilder.Entity<IdentityUserTokenEntity>(b =>
         {
             b.ToTable("IdentityUserTokens");
             b.HasKey(ut => ut.Id);
@@ -173,8 +173,8 @@ public static class IdentityDbContextModelCreatingExtensions
             b.HasIndex(ut => new { ut.UserId, ut.LoginProvider, ut.Name }).IsUnique();
         });
 
-        // ─── IdentityRole ────────────────────────────────────────────
-        modelBuilder.Entity<IdentityRole>(b =>
+        // ─── IdentityRoleEntity ────────────────────────────────────────────
+        modelBuilder.Entity<IdentityRoleEntity>(b =>
         {
             b.ToTable("IdentityRoles");
             b.ConfigureByConvention();
@@ -205,8 +205,8 @@ public static class IdentityDbContextModelCreatingExtensions
                 .UsePropertyAccessMode(PropertyAccessMode.Field);
         });
 
-        // ─── IdentityRoleClaim ───────────────────────────────────────
-        modelBuilder.Entity<IdentityRoleClaim>(b =>
+        // ─── IdentityRoleClaimEntity ───────────────────────────────────────
+        modelBuilder.Entity<IdentityRoleClaimEntity>(b =>
         {
             b.ToTable("IdentityRoleClaims");
             b.HasKey(rc => rc.Id);
@@ -221,8 +221,8 @@ public static class IdentityDbContextModelCreatingExtensions
             b.HasIndex(rc => rc.RoleId);
         });
 
-        // ─── IdentityClaimType ───────────────────────────────────────
-        modelBuilder.Entity<IdentityClaimType>(b =>
+        // ─── IdentityClaimTypeEntity ───────────────────────────────────────
+        modelBuilder.Entity<IdentityClaimTypeEntity>(b =>
         {
             b.ToTable("IdentityClaimTypes");
             b.ConfigureByConvention();
@@ -245,8 +245,8 @@ public static class IdentityDbContextModelCreatingExtensions
             b.HasIndex(ct => ct.Name).IsUnique();
         });
 
-        // ─── IdentitySecurityLog ─────────────────────────────────────
-        modelBuilder.Entity<IdentitySecurityLog>(b =>
+        // ─── IdentitySecurityLogEntity ─────────────────────────────────────
+        modelBuilder.Entity<IdentitySecurityLogEntity>(b =>
         {
             b.ToTable("IdentitySecurityLogs");
             b.ConfigureByConvention();
@@ -289,8 +289,8 @@ public static class IdentityDbContextModelCreatingExtensions
             b.HasIndex(sl => sl.CreationTime);
         });
 
-        // ─── IdentityPermissionGrant ─────────────────────────────────
-        modelBuilder.Entity<IdentityPermissionGrant>(b =>
+        // ─── IdentityPermissionGrantEntity ─────────────────────────────────
+        modelBuilder.Entity<IdentityPermissionGrantEntity>(b =>
         {
             b.ToTable("IdentityPermissionGrants");
 
@@ -316,8 +316,8 @@ public static class IdentityDbContextModelCreatingExtensions
                 .IsUnique();
         });
 
-        // ─── IdentityUserTenantIndex ─────────────────────────────────
-        modelBuilder.Entity<IdentityUserTenantIndex>(b =>
+        // ─── IdentityUserTenantIndexEntity ─────────────────────────────────
+        modelBuilder.Entity<IdentityUserTenantIndexEntity>(b =>
         {
             b.ToTable("UserTenantIndexes");
             b.ConfigureByConvention();

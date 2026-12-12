@@ -13,13 +13,16 @@ public sealed class NotificationStatsAppService : ApplicationService, INotificat
 {
     private readonly INotificationRepository _notificationRepository;
     private readonly INotificationBatchRepository _batchRepository;
+    private readonly TimeProvider _timeProvider;
 
     public NotificationStatsAppService(
         INotificationRepository notificationRepository,
-        INotificationBatchRepository batchRepository)
+        INotificationBatchRepository batchRepository,
+        TimeProvider timeProvider)
     {
         _notificationRepository = notificationRepository;
         _batchRepository = batchRepository;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
@@ -83,7 +86,7 @@ public sealed class NotificationStatsAppService : ApplicationService, INotificat
     /// <inheritdoc />
     public async Task<TenantDashboardDto> GetDashboardAsync(Guid tenantId, CancellationToken cancellationToken = default)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = _timeProvider.GetUtcNow();
         var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
 
         var globalStats = await GetGlobalStatsAsync(tenantId, monthStart, now, cancellationToken);

@@ -11,9 +11,12 @@ namespace LHA.EntityFrameworkCore.Auditing;
 /// Entity Framework Core interceptor that captures entity changes and pushes
 /// them to the <see cref="IAuditingManager"/>'s current scope for Data Auditing.
 /// </summary>
-public sealed class DataAuditingSaveChangesInterceptor(IAuditingManager auditingManager) : SaveChangesInterceptor
+public sealed class DataAuditingSaveChangesInterceptor(
+    IAuditingManager auditingManager,
+    TimeProvider timeProvider) : SaveChangesInterceptor
 {
     private readonly IAuditingManager _auditingManager = auditingManager;
+    private readonly TimeProvider _timeProvider = timeProvider;
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -43,19 +46,13 @@ public sealed class DataAuditingSaveChangesInterceptor(IAuditingManager auditing
 
             var entityType = entry.Entity.GetType();
 
-            var changeType = entry.State switch
-            {
-                EntityState.Added => CEntityChangeType.Created,
-                EntityState.Modified => CEntityChangeType.Updated,
-                EntityState.Deleted => CEntityChangeType.Deleted,
-                _ => CEntityChangeType.Updated
-            };
+            var changeType = GetChangeType(entry);
 
             var entityIdJson = GetEntityId(entry);
 
             var entityChange = new EntityChangeEntry
             {
-                ChangeTime = DateTimeOffset.UtcNow,
+                ChangeTime = _timeProvider.GetUtcNow(),
                 ChangeType = changeType,
                 EntityTypeFullName = entityType.FullName,
                 EntityTenantId = entry.Entity is IMultiTenant mt ? mt.TenantId : null,
@@ -65,6 +62,30 @@ public sealed class DataAuditingSaveChangesInterceptor(IAuditingManager auditing
 
             currentScope.Log.EntityChanges.Add(entityChange);
         }
+    }
+
+    private static CEntityChangeType GetChangeType(EntityEntry entry)
+    {
+        if (entry.State == EntityState.Added)
+            return CEntityChangeType.Created;
+
+        if (entry.State == EntityState.Deleted)
+            return CEntityChangeType.HardDeleted;
+
+        if (entry.State != EntityState.Modified || entry.Entity is not ISoftDelete)
+            return CEntityChangeType.Updated;
+
+        var isDeletedProperty = entry.Property(nameof(ISoftDelete.IsDeleted));
+        var wasDeleted = isDeletedProperty.OriginalValue is true;
+        var isDeleted = isDeletedProperty.CurrentValue is true;
+
+        if (!wasDeleted && isDeleted)
+            return CEntityChangeType.Deleted;
+
+        if (wasDeleted && !isDeleted)
+            return CEntityChangeType.Restored;
+
+        return CEntityChangeType.Updated;
     }
 
     private static string? GetEntityId(EntityEntry entry)

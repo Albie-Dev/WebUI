@@ -42,6 +42,7 @@ public static class QuartzServiceCollectionExtensions
         this IServiceCollection services,
         Action<QuartzSchedulingOptions> configure)
     {
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         var options = new QuartzSchedulingOptions();
         configure(options);
 

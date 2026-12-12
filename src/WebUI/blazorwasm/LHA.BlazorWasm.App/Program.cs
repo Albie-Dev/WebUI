@@ -17,6 +17,7 @@ using LHA.BlazorWasm.Shared.Abstractions.Localization;
 using LHA.BlazorWasm.Services.Realtime;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
@@ -31,7 +32,7 @@ builder.Services.AddAppLocalStorage(options =>
 builder.Services.AddAppLocalization(options =>
 {
     options.DefaultCulture = CLanguageCode.EN;
-    options.SupportedCultures = new List<CLanguageCode> { CLanguageCode.EN, CLanguageCode.VI, CLanguageCode.FR, CLanguageCode.JA, CLanguageCode.ES };
+    options.SupportedCultures = new List<CLanguageCode> { CLanguageCode.EN, CLanguageCode.VI };
     options.ResourcePaths.Add("_content/LHA.BlazorWasm.Shared/localization/{0}.json");
 });
 

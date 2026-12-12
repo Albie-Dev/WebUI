@@ -14,14 +14,16 @@ namespace LHA.Auditing.Pipeline;
 internal sealed class AuditPipelineCircuitBreaker
 {
     private readonly AuditPipelineOptions _options;
+    private readonly TimeProvider _timeProvider;
     private int _consecutiveFailures;
-    private DateTimeOffset _openedAt;
+    private DateTimeOffset _openedTime;
     private CircuitState _state = CircuitState.Closed;
     private readonly object _lock = new();
 
-    public AuditPipelineCircuitBreaker(IOptions<AuditPipelineOptions> options)
+    public AuditPipelineCircuitBreaker(IOptions<AuditPipelineOptions> options, TimeProvider timeProvider)
     {
         _options = options.Value;
+        _timeProvider = timeProvider;
     }
 
     public bool IsOpen
@@ -34,7 +36,7 @@ internal sealed class AuditPipelineCircuitBreaker
                     return false;
 
                 // Check if recovery period has elapsed
-                var elapsed = DateTimeOffset.UtcNow - _openedAt;
+                var elapsed = _timeProvider.GetUtcNow() - _openedTime;
                 if (elapsed.TotalMilliseconds >= _options.CircuitBreakerRecoveryMs)
                 {
                     _state = CircuitState.HalfOpen;
@@ -63,7 +65,7 @@ internal sealed class AuditPipelineCircuitBreaker
             if (_consecutiveFailures >= _options.CircuitBreakerThreshold)
             {
                 _state = CircuitState.Open;
-                _openedAt = DateTimeOffset.UtcNow;
+                _openedTime = _timeProvider.GetUtcNow();
             }
         }
     }

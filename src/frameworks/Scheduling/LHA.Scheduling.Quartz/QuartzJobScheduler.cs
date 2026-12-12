@@ -14,6 +14,7 @@ public sealed class QuartzJobScheduler : IJobScheduler
     private readonly ISchedulerFactory _schedulerFactory;
     private readonly QuartzSchedulingOptions _options;
     private readonly ILogger<QuartzJobScheduler> _logger;
+    private readonly TimeProvider _timeProvider;
 
     private const string DefaultGroup = "lha-jobs";
 
@@ -28,11 +29,13 @@ public sealed class QuartzJobScheduler : IJobScheduler
     public QuartzJobScheduler(
         ISchedulerFactory schedulerFactory,
         IOptions<QuartzSchedulingOptions> options,
-        ILogger<QuartzJobScheduler> logger)
+        ILogger<QuartzJobScheduler> logger,
+        TimeProvider timeProvider)
     {
         _schedulerFactory = schedulerFactory;
         _options = options.Value;
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
@@ -64,7 +67,7 @@ public sealed class QuartzJobScheduler : IJobScheduler
     {
         var scheduler = await _schedulerFactory.GetScheduler(cancellationToken);
         var jobId = GenerateJobId();
-        var startAt = DateTimeOffset.UtcNow.Add(delay);
+        var startAt = _timeProvider.GetUtcNow().Add(delay);
         var (jobDetail, trigger) = BuildOneShot<TJob>(jobId, parameters, options,
             b => b.StartAt(startAt));
 
@@ -92,7 +95,7 @@ public sealed class QuartzJobScheduler : IJobScheduler
         await scheduler.ScheduleJob(jobDetail, trigger, default, cancellationToken);
 
         _logger.LogInformation(
-            "Scheduled job [{JobType}] → Quartz key [{JobId}] at [{EnqueueAt}]",
+            "Scheduled job [{JobType}] → Quartz key [{JobId}] at [{EnqueueTime}]",
             typeof(TJob).Name, jobId, enqueueAt);
 
         return jobId;

@@ -102,8 +102,8 @@ namespace LHA.Tax.EntityFrameworkCore
             modelBuilder.Entity<TaxPeriodSummaryEntity>().ToTable(DbSchemeConsts.Tax.PeriodSummary);
 
             // Event Bus
-            modelBuilder.Entity<OutboxMessage>().ToTable(DbSchemeConsts.Event.Outbox);
-            modelBuilder.Entity<InboxMessage>().ToTable(DbSchemeConsts.Event.Inbox);
+            modelBuilder.Entity<OutboxMessageEntity>().ToTable(DbSchemeConsts.Event.Outbox);
+            modelBuilder.Entity<InboxMessageEntity>().ToTable(DbSchemeConsts.Event.Inbox);
 
             // Apply global query filters after all entities are configured in the ModelBuilder
             ApplyGlobalFilters(modelBuilder);
@@ -111,10 +111,10 @@ namespace LHA.Tax.EntityFrameworkCore
 
 
         /// <inheritdoc />
-        public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+        public DbSet<OutboxMessageEntity> OutboxMessages => Set<OutboxMessageEntity>();
 
         /// <inheritdoc />
-        public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+        public DbSet<InboxMessageEntity> InboxMessages => Set<InboxMessageEntity>();
 
         // ─── Tax Domain DbSets ─────────────────────────────────────
         public DbSet<TaxJurisdictionEntity> TaxJurisdictions => Set<TaxJurisdictionEntity>();

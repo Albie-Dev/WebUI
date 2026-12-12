@@ -16,6 +16,7 @@ public partial class Toast : LHAComponentBase, IDisposable
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
         // Triggered upon insertion. Native UI rendering picks up immediate 'entering' state implicitly via DOM DOM
     }
 

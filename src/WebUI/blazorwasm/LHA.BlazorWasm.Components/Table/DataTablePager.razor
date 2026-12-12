@@ -90,6 +90,7 @@
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
         _pageSizeOptions = PageSizes.Select(s => new SelectOption<int> { Value = s, Label = s.ToString() }).ToList();
     }
 

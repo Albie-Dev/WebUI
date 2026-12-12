@@ -3,6 +3,7 @@ using LHA.Mega.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Missing 'Default' connection string.");

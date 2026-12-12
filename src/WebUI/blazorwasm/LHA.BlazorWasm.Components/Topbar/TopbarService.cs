@@ -14,6 +14,7 @@ public class TopbarService : ITopbarService
     private readonly AuthApiClient _authApiClient;
     private readonly ApiAuthenticationStateProvider _authStateProvider;
     private readonly IPermissionService _permissionService;
+    private readonly TimeProvider _timeProvider;
 
     public TopbarState State { get; } = new();
 
@@ -21,12 +22,14 @@ public class TopbarService : ITopbarService
         IToastService toastService,
         AuthApiClient authApiClient,
         AuthenticationStateProvider authStateProvider,
-        IPermissionService permissionService)
+        IPermissionService permissionService,
+        TimeProvider timeProvider)
     {
         _toastService = toastService;
         _authApiClient = authApiClient;
         _authStateProvider = (ApiAuthenticationStateProvider)authStateProvider;
         _permissionService = permissionService;
+        _timeProvider = timeProvider;
     }
 
     public void ToggleSidebar()
@@ -46,6 +49,8 @@ public class TopbarService : ITopbarService
 
     public void AddNotification(NotificationModel notification)
     {
+        if (notification.CreationTime == default)
+            notification.CreationTime = _timeProvider.GetLocalNow().DateTime;
         State.AddNotification(notification);
 
         // Integrate with Toast system
@@ -54,7 +59,14 @@ public class TopbarService : ITopbarService
 
     public void SetNotifications(IEnumerable<NotificationModel> notifications)
     {
-        State.UpdateNotifications(notifications.ToList());
+        var items = notifications.ToList();
+        foreach (var notification in items)
+        {
+            if (notification.CreationTime == default)
+                notification.CreationTime = _timeProvider.GetLocalNow().DateTime;
+        }
+
+        State.UpdateNotifications(items);
     }
 
     public void MarkAsRead(string notificationId)

@@ -15,6 +15,6 @@ public record SendNotificationDto(
     Guid? TemplateId,
     Dictionary<string, object>? TemplateVariables,
     List<string>? Tags,
-    DateTimeOffset? ExpiresAt,
+    DateTimeOffset? ExpirationTime,
     List<CNotificationChannel>? Channels,
     bool SkipRateLimit);

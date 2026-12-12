@@ -19,13 +19,16 @@ public sealed class AuditEventHandlerDecorator<TEvent> : IEventHandler<TEvent>
 {
     private readonly IEventHandler<TEvent> _inner;
     private readonly IAuditLogCollector _collector;
+    private readonly TimeProvider _timeProvider;
 
     public AuditEventHandlerDecorator(
         IEventHandler<TEvent> inner,
-        IAuditLogCollector collector)
+        IAuditLogCollector collector,
+        TimeProvider timeProvider)
     {
         _inner = inner;
         _collector = collector;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
@@ -33,7 +36,7 @@ public sealed class AuditEventHandlerDecorator<TEvent> : IEventHandler<TEvent>
     {
         var record = new AuditLogRecord
         {
-            Timestamp = DateTimeOffset.UtcNow,
+            Timestamp = _timeProvider.GetUtcNow(),
             ActionType = AuditActionType.EventHandler,
             RequestType = CRequestType.MessageQueue,
             ActionName = $"EventHandler:{_inner.GetType().Name}<{typeof(TEvent).Name}>",

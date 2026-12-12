@@ -8,4 +8,4 @@ public record NotificationRetryMessage(
     CNotificationChannel Channel,
     int RetryCount,
     string FailureReason,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreationTime);

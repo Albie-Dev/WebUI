@@ -17,12 +17,12 @@ namespace LHA.TenantManagement.EntityFrameworkCore.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.3")
+                .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("LHA.EntityFrameworkCore.InboxMessage", b =>
+            modelBuilder.Entity("LHA.EntityFrameworkCore.InboxMessageEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
@@ -32,6 +32,22 @@ namespace LHA.TenantManagement.EntityFrameworkCore.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<DateTimeOffset>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("DeleterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("DeleterId");
+
+                    b.Property<DateTimeOffset?>("DeletionTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("DeletionTime");
+
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");
 
@@ -40,11 +56,34 @@ namespace LHA.TenantManagement.EntityFrameworkCore.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<DateTimeOffset?>("ProcessedAtUtc")
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTimeOffset?>("LastModificationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("LastModifierId");
+
+                    b.Property<DateTimeOffset?>("ProcessedTimeUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("ReceivedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
 
                     b.HasKey("Id");
 
@@ -55,13 +94,26 @@ namespace LHA.TenantManagement.EntityFrameworkCore.Migrations
                     b.ToTable("__InboxMessages", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.EntityFrameworkCore.OutboxMessage", b =>
+            modelBuilder.Entity("LHA.EntityFrameworkCore.OutboxMessageEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("DeleterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("DeleterId");
+
+                    b.Property<DateTimeOffset?>("DeletionTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("DeletionTime");
 
                     b.Property<string>("EventName")
                         .IsRequired()
@@ -72,6 +124,20 @@ namespace LHA.TenantManagement.EntityFrameworkCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(1);
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTimeOffset?>("LastModificationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("LastModifierId");
 
                     b.Property<string>("MetadataJson")
                         .HasColumnType("jsonb");
@@ -84,24 +150,63 @@ namespace LHA.TenantManagement.EntityFrameworkCore.Migrations
                         .IsRequired()
                         .HasColumnType("bytea");
 
-                    b.Property<DateTimeOffset?>("ProcessedAtUtc")
+                    b.Property<DateTimeOffset?>("ProcessedTimeUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
 
                     b.Property<int>("RetryCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAtUtc")
+                    b.HasIndex("CreationTime")
                         .HasDatabaseName("IX_OutboxMessages_Pending")
-                        .HasFilter("\"ProcessedAtUtc\" IS NULL");
+                        .HasFilter("\"ProcessedTimeUtc\" IS NULL");
 
                     b.ToTable("__OutboxMessages", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.TenantManagement.Domain.Tenant", b =>
+            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantConnectionStringEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Tenant_ConnectionString", (string)null);
+                });
+
+            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -141,11 +246,6 @@ namespace LHA.TenantManagement.EntityFrameworkCore.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("EntityVersion");
 
-                    b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true);
-
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -170,51 +270,37 @@ namespace LHA.TenantManagement.EntityFrameworkCore.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedName")
                         .IsUnique();
 
-                    b.ToTable("Tenants", (string)null);
+                    b.ToTable("Tenant_Tenant", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantConnectionString", b =>
+            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantConnectionStringEntity", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Value")
-                        .IsRequired()
-                        .HasMaxLength(1024)
-                        .HasColumnType("character varying(1024)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TenantId", "Name")
-                        .IsUnique();
-
-                    b.ToTable("TenantConnectionStrings", (string)null);
-                });
-
-            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantConnectionString", b =>
-                {
-                    b.HasOne("LHA.TenantManagement.Domain.Tenant", null)
+                    b.HasOne("LHA.TenantManagement.Domain.TenantEntity", null)
                         .WithMany("ConnectionStrings")
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LHA.TenantManagement.Domain.Tenant", b =>
+            modelBuilder.Entity("LHA.TenantManagement.Domain.TenantEntity", b =>
                 {
                     b.Navigation("ConnectionStrings");
                 });

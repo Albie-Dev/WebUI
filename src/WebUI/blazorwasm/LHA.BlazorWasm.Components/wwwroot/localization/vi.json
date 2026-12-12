@@ -11,6 +11,8 @@
         "Clear": "Xóa sạch",
         "Start": "Bắt đầu",
         "End": "Kết thúc",
+        "Search": "Tìm kiếm...",
+        "NoData": "Không có dữ liệu",
         "Suggestions": "Hãy thử các cách sau:",
         "ChangeLanguage": "Thay đổi ngôn ngữ"
     },
@@ -139,6 +141,7 @@
         "Drag & Drop Image": "Kéo & Thả Ảnh",
         "Insert Code Block": "Chèn khối mã",
         "Language": "Ngôn ngữ",
+        "Select Language": "Chọn ngôn ngữ",
         "Paste your code here...": "Dán mã của bạn vào đây...",
         "Insert Code": "Chèn mã",
         "Emoji": "Emoji"
@@ -166,7 +169,32 @@
         "ApiTest": "Kiểm thử API"
     },
     "Topbar": {
-        "SearchPlaceholder": "Tìm kiếm hoặc nhập lệnh..."
+        "SearchPlaceholder": "Tìm kiếm hoặc nhập lệnh...",
+        "Actions": "Thao tác",
+        "Profile": "Hồ sơ",
+        "Settings": "Cài đặt",
+        "Appearance": "Giao diện",
+        "Logout": "Đăng xuất",
+        "Guest": "Khách",
+        "Anonymous": "Ẩn danh",
+        "GoHome": "Đi tới trang chủ",
+        "OpenSearch": "Mở tìm kiếm"
+    },
+    "Notifications": {
+        "Title": "Thông báo",
+        "MarkAllAsRead": "Đánh dấu tất cả đã đọc",
+        "Empty": "Không có thông báo mới",
+        "ViewAll": "Xem tất cả thông báo",
+        "YearsAgo": "{0} năm trước",
+        "MonthsAgo": "{0} tháng trước",
+        "WeeksAgo": "{0} tuần trước",
+        "DaysAgo": "{0} ngày trước",
+        "HoursAgo": "{0} giờ trước",
+        "MinutesAgo": "{0} phút trước",
+        "JustNow": "Vừa xong"
+    },
+    "DataTable": {
+        "SelectedCount": "Đã chọn {0}"
     },
     "Search": {
         "CommandPalettePlaceholder": "Bạn đang tìm kiếm gì?",

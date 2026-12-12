@@ -28,6 +28,8 @@ public static class ServiceCollectionExtensions
         Action<LhaDbContextOptions>? configureOptions = null)
         where TDbContext : DbContext
     {
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
+
         if (configureOptions is not null)
         {
             services.Configure(configureOptions);

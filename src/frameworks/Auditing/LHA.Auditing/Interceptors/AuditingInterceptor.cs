@@ -11,7 +11,8 @@ namespace LHA.Auditing.Interceptors;
 /// </summary>
 public sealed class AuditingInterceptor(
     IAuditingManager auditingManager,
-    Microsoft.Extensions.Options.IOptions<AuditingOptions> options) : IInterceptor
+    Microsoft.Extensions.Options.IOptions<AuditingOptions> options,
+    TimeProvider timeProvider) : IInterceptor
 {
     private readonly AuditingOptions _options = options.Value;
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -101,7 +102,7 @@ public sealed class AuditingInterceptor(
         {
             ServiceName = serviceName,
             MethodName = methodName,
-            ExecutionTime = DateTimeOffset.UtcNow,
+            ExecutionTime = timeProvider.GetUtcNow(),
             Parameters = SerializeParameters(invocation)
         };
 

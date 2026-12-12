@@ -45,7 +45,7 @@ public class NotificationModel
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Title { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime CreationTime { get; set; }
     public bool IsRead { get; set; }
     public string? Icon { get; set; }
     public string? Link { get; set; }

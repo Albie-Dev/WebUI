@@ -10,7 +10,7 @@ namespace LHA.Identity.EntityFrameworkCore;
 /// EF Core implementation of <see cref="IUserTenantIndexRepository"/>.
 /// </summary>
 public sealed class EfCoreIdentityUserTenantIndexRepository
-    : EfCoreRepository<IdentityDbContext, IdentityUserTenantIndex, Guid>, IUserTenantIndexRepository
+    : EfCoreRepository<IdentityDbContext, IdentityUserTenantIndexEntity, Guid>, IUserTenantIndexRepository
 {
     private readonly ICurrentTenant _currentTenant;
 

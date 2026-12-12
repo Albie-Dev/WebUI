@@ -20,13 +20,16 @@ public sealed class QuartzJobAdapter<TJob> : IJob where TJob : IScheduledJob
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<QuartzJobAdapter<TJob>> _logger;
+    private readonly TimeProvider _timeProvider;
 
     public QuartzJobAdapter(
         IServiceScopeFactory scopeFactory,
-        ILogger<QuartzJobAdapter<TJob>> logger)
+        ILogger<QuartzJobAdapter<TJob>> logger,
+        TimeProvider timeProvider)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     public async ValueTask Execute(
@@ -73,6 +76,7 @@ public sealed class QuartzJobAdapter<TJob> : IJob where TJob : IScheduledJob
             CorrelationId = correlationId,
             UserId = userId,
             RetryAttempt = retryAttempt,
+            StartTime = _timeProvider.GetUtcNow(),
             SerializedParameters = serializedParams,
             CancellationToken = cancellationToken,
             Metadata = metadata,

@@ -24,17 +24,15 @@ public partial class TenantUserCreate : LHAComponentBase
     private bool _isSaving;
     private string? _passwordConfirmation;
 
-    private List<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems = [];
+    private IReadOnlyList<LHA.BlazorWasm.Components.Breadcrumb.BreadcrumbItemModel> _breadcrumbItems =>
+    [
+        new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
+        new() { Text = L("Menu.Tenant.Users"), Href = "/tenant/users", Icon = "bi bi-people" },
+        new() { Text = L("Common.Create"), Icon = "bi bi-plus-circle" }
+    ];
 
     protected override async Task OnInitializedAsync()
     {
-        _breadcrumbItems =
-        [
-            new() { Text = L("Menu.Home"), Href = "/", Icon = "bi bi-house" },
-            new() { Text = L("Menu.Tenant.Users"), Href = "/tenant/users", Icon = "bi bi-people" },
-            new() { Text = L("Common.Create"), Icon = "bi bi-plus-circle" }
-        ];
-
         await LoadRolesAsync();
     }
 

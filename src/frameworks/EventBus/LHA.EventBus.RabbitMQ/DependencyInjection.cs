@@ -65,7 +65,8 @@ public static class DependencyInjection
                 sp.GetRequiredService<IEventNameResolver>(),
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<EventBusOptions>>(),
                 sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<RabbitMqEventBusOptions>>(),
-                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<RabbitMqEventConsumerBackgroundService>>()));
+                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<RabbitMqEventConsumerBackgroundService>>(),
+                sp.GetRequiredService<TimeProvider>()));
 
         return services;
     }

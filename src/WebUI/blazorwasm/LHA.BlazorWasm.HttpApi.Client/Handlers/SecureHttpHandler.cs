@@ -19,6 +19,7 @@ public class SecureHttpHandler : DelegatingHandler
     private readonly IRequestSigner _signer;
     private readonly IClientContextProvider _contextProvider;
     private readonly IDeviceFingerprintService _fingerprintService;
+    private readonly TimeProvider _timeProvider;
 
     /// <summary>
     /// Initializes a new instance of the SecureHttpHandler class.
@@ -28,18 +29,21 @@ public class SecureHttpHandler : DelegatingHandler
     /// <param name="signer"></param>
     /// <param name="contextProvider"></param>
     /// <param name="fingerprintService"></param>
+    /// <param name="timeProvider"></param>
     public SecureHttpHandler(
         IAesEncryptionService aesService,
         IKeyRotationService keyRotation,
         IRequestSigner signer,
         IClientContextProvider contextProvider,
-        IDeviceFingerprintService fingerprintService)
+        IDeviceFingerprintService fingerprintService,
+        TimeProvider timeProvider)
     {
         _aesService = aesService;
         _keyRotation = keyRotation;
         _signer = signer;
         _contextProvider = contextProvider;
         _fingerprintService = fingerprintService;
+        _timeProvider = timeProvider;
     }
 
     /// <summary>
@@ -50,7 +54,7 @@ public class SecureHttpHandler : DelegatingHandler
     /// <returns></returns>
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var timestamp = _timeProvider.GetUtcNow().ToUnixTimeSeconds().ToString();
         var nonce = Guid.NewGuid().ToString("N");
         var sessionKey = _keyRotation.GetCurrentKey();
         

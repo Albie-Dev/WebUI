@@ -25,6 +25,7 @@ internal sealed class IdentityRoleSeeder : IDataSeeder
         var userManager           = serviceProvider.GetRequiredService<IdentityUserManager>();
         var userRepo              = serviceProvider.GetRequiredService<IIdentityUserRepository>();
         var userTenantIndexRepo   = serviceProvider.GetRequiredService<IUserTenantIndexRepository>();
+        var timeProvider          = serviceProvider.GetRequiredService<TimeProvider>();
 
         using var uow = uowManager.Begin(isTransactional: true);
 
@@ -42,14 +43,14 @@ internal sealed class IdentityRoleSeeder : IDataSeeder
         context.SystemSuperAdminRoleId = systemSuperAdminRole.Id;
         context.TenantAdminRoleId      = tenantAdminRole.Id;
 
-        await EnsureAdminUserAsync(userManager, userRepo, userTenantIndexRepo, context);
+        await EnsureAdminUserAsync(userManager, userRepo, userTenantIndexRepo, timeProvider, context);
 
         await uow.CompleteAsync();
     }
 
     // ────────────────────────────────────────────────────────────────
 
-    private async Task<IdentityRole> EnsureRoleAsync(
+    private async Task<IdentityRoleEntity> EnsureRoleAsync(
         IdentityRoleManager roleManager,
         IIdentityRoleRepository roleRepo,
         string roleName,
@@ -69,6 +70,7 @@ internal sealed class IdentityRoleSeeder : IDataSeeder
         IdentityUserManager userManager,
         IIdentityUserRepository userRepo,
         IUserTenantIndexRepository userTenantIndexRepo,
+        TimeProvider timeProvider,
         SeedingContext context)
     {
         var existing = await userRepo.FindByNormalizedUserNameAsync(
@@ -86,16 +88,18 @@ internal sealed class IdentityRoleSeeder : IDataSeeder
             CurrentUserDefaults.AdminUserDefaultPassword,
             CurrentUserDefaults.AdminUserId);
 
-        adminUser.AddRole(context.SystemSuperAdminRoleId);
-        adminUser.AddRole(context.TenantAdminRoleId);
+        var occurredAt = timeProvider.GetUtcNow();
+        adminUser.AddRole(context.SystemSuperAdminRoleId, occurredAt);
+        adminUser.AddRole(context.TenantAdminRoleId, occurredAt);
         await userRepo.InsertAsync(adminUser);
 
         // Create UserTenantIndex for fast cross-tenant lookup
-        var adminIndex = new IdentityUserTenantIndex(
+        var adminIndex = new IdentityUserTenantIndexEntity(
             adminUser.NormalizedUserName,
             adminUser.NormalizedEmail,
             adminUser.Id,
-            adminUser.TenantId);
+            adminUser.TenantId,
+            timeProvider.GetUtcNow());
         await userTenantIndexRepo.InsertAsync(adminIndex);
 
         _logger.LogInformation(

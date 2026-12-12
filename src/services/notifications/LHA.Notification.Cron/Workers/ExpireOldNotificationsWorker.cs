@@ -24,7 +24,7 @@ public sealed class ExpireOldNotificationsWorker : HangfirePeriodicBackgroundWor
         Logger.LogInformation("Starting expiration of old notifications...");
 
         // TODO: Resolve INotificationRepository from a scope,
-        // query notifications where ExpiresAt <= UtcNow and Status != Expired,
+        // query notifications where ExpirationTime <= UtcNow and Status != Expired,
         // bulk-update their Status to Expired.
 
         await Task.CompletedTask;

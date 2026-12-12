@@ -12,9 +12,9 @@ public sealed class InMemoryBackgroundJobStore : IBackgroundJobStore
     private readonly ConcurrentDictionary<Guid, BackgroundJobEntity> _jobs = new();
     private readonly TimeProvider _timeProvider;
 
-    public InMemoryBackgroundJobStore(TimeProvider? timeProvider = null)
+    public InMemoryBackgroundJobStore(TimeProvider timeProvider)
     {
-        _timeProvider = timeProvider ?? TimeProvider.System;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />

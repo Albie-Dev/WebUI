@@ -18,7 +18,7 @@ public class CreationAuditedEntityDto<TKey> : EntityDto<TKey>, ICreationAuditedO
     [JsonIgnore]
     public DateTimeOffset CreationTime 
     { 
-        get => Creation.Time ?? DateTimeOffset.UtcNow; 
+        get => Creation.Time ?? DateTimeOffset.MinValue;
         set => Creation.Time = value; 
     }
 

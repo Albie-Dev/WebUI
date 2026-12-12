@@ -189,4 +189,39 @@ public class EfCoreRepository<TDbContext, TEntity, TKey>
         dbContext.Set<TEntity>().RemoveRange(entities);
         await Task.CompletedTask;
     }
+
+    /// <inheritdoc />
+    public virtual async Task HardDeleteAsync(TEntity entity, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+        var dbContext = await GetDbContextAsync();
+
+        if (dbContext is LhaDbContext<TDbContext> lhaDbContext)
+            lhaDbContext.HardDelete(entity);
+        else
+            dbContext.Set<TEntity>().Remove(entity);
+
+        await Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public virtual async Task HardDeleteAsync(TKey id, CancellationToken cancellationToken = default)
+    {
+        var entity = await GetAsync(id, cancellationToken);
+        await HardDeleteAsync(entity, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public virtual async Task HardDeleteManyAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        var dbContext = await GetDbContextAsync();
+
+        if (dbContext is LhaDbContext<TDbContext> lhaDbContext)
+            lhaDbContext.HardDeleteRange(entities);
+        else
+            dbContext.Set<TEntity>().RemoveRange(entities);
+
+        await Task.CompletedTask;
+    }
 }

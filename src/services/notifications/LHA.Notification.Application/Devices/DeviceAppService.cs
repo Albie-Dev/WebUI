@@ -12,13 +12,16 @@ public sealed class DeviceAppService : ApplicationService, IDeviceService
 {
     private readonly IDeviceRepository _deviceRepository;
     private readonly IUnitOfWorkManager _uowManager;
+    private readonly TimeProvider _timeProvider;
 
     public DeviceAppService(
         IDeviceRepository deviceRepository,
-        IUnitOfWorkManager uowManager)
+        IUnitOfWorkManager uowManager,
+        TimeProvider timeProvider)
     {
         _deviceRepository = deviceRepository;
         _uowManager = uowManager;
+        _timeProvider = timeProvider;
     }
 
     public async Task<DeviceDto> RegisterAsync(RegisterDeviceDto request, Guid tenantId, Guid userId, CancellationToken cancellationToken = default)
@@ -31,7 +34,7 @@ public sealed class DeviceAppService : ApplicationService, IDeviceService
         if (existing is not null)
         {
             existing.Activate();
-            existing.UpdateLastSeen(DateTime.UtcNow);
+            existing.UpdateLastSeen(_timeProvider.GetUtcNow().UtcDateTime);
             await _deviceRepository.UpdateAsync(existing, cancellationToken);
             await uow.CompleteAsync();
             return MapToDto(existing);
@@ -45,7 +48,8 @@ public sealed class DeviceAppService : ApplicationService, IDeviceService
             osVersion: request.OsVersion,
             deviceModel: request.DeviceModel,
             locale: request.Locale,
-            timezone: request.Timezone);
+            timezone: request.Timezone,
+            registeredAt: _timeProvider.GetUtcNow().UtcDateTime);
 
         await _deviceRepository.InsertAsync(entity, cancellationToken);
         await uow.CompleteAsync();
@@ -58,7 +62,7 @@ public sealed class DeviceAppService : ApplicationService, IDeviceService
         await using var uow = _uowManager.Begin(new UnitOfWorkOptions { IsTransactional = true });
 
         var entity = await _deviceRepository.GetAsync(id, cancellationToken);
-        entity.UpdateLastSeen(DateTime.UtcNow);
+        entity.UpdateLastSeen(_timeProvider.GetUtcNow().UtcDateTime);
         await _deviceRepository.UpdateAsync(entity, cancellationToken);
         await uow.CompleteAsync();
 
@@ -131,8 +135,8 @@ public sealed class DeviceAppService : ApplicationService, IDeviceService
         Locale: e.Locale,
         Timezone: e.Timezone,
         IsActive: e.IsActive,
-        LastSeenAt: e.LastSeenAt,
-        RegisteredAt: e.RegisteredAt);
+        LastSeenTime: e.LastSeenTime,
+        RegistrationTime: e.RegistrationTime);
 
     private static string HashToken(string token)
     {

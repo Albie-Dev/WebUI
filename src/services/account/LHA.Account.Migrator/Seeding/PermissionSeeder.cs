@@ -211,7 +211,7 @@ internal sealed class PermissionSeeder : IDataSeeder
         {
             var existing = await permGrantRepo.FindAsync(def.Name, "R", roleKey);
             if (existing is null)
-                await permGrantRepo.InsertAsync(new IdentityPermissionGrant(Guid.CreateVersion7(), def.Name, "R", roleKey));
+                await permGrantRepo.InsertAsync(new IdentityPermissionGrantEntity(Guid.CreateVersion7(), def.Name, "R", roleKey));
         }
     }
 }

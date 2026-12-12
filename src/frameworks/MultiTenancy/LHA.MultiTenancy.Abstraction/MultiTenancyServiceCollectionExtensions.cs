@@ -24,6 +24,7 @@ public static class MultiTenancyServiceCollectionExtensions
 
         services.Configure<TenantCircuitBreakerOptions>(_ => { });
 
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         services.TryAddSingleton<ICurrentTenantAccessor, AsyncLocalCurrentTenantAccessor>();
         services.TryAddTransient<ICurrentTenant, CurrentTenant>();
         services.TryAddTransient<ITenantResolver, TenantResolver>();

@@ -25,14 +25,14 @@ public sealed class BackgroundJobWorker : PeriodicBackgroundWorker
         IOptions<BackgroundJobWorkerOptions> workerOptions,
         IDistributedLock distributedLock,
         ILogger<BackgroundJobWorker> logger,
-        TimeProvider? timeProvider = null)
+        TimeProvider timeProvider)
         : base(TimeSpan.FromMilliseconds(workerOptions.Value.JobPollPeriodMs), logger)
     {
         _scopeFactory = scopeFactory;
         _jobOptions = jobOptions;
         _workerOptions = workerOptions;
         _distributedLock = distributedLock;
-        _timeProvider = timeProvider ?? TimeProvider.System;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />

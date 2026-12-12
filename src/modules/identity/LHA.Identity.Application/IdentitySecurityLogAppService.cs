@@ -39,7 +39,7 @@ public sealed class IdentitySecurityLogAppService : ApplicationService, IIdentit
             input.PageSize);
     }
 
-    private static IdentitySecurityLogDto MapToDto(IdentitySecurityLog log) => new()
+    private static IdentitySecurityLogDto MapToDto(IdentitySecurityLogEntity log) => new()
     {
         Id = log.Id,
         TenantId = log.TenantId,

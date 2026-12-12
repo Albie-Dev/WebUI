@@ -1,5 +1,6 @@
 @namespace LHA.BlazorWasm.Components.Pickers.Core
 @using System.Globalization
+@inject TimeProvider TimeProvider
 
 <div class="calendar">
     <div class="calendar-header">
@@ -28,7 +29,7 @@
         {
             var isCurrentMonth = date.Month == State.CurrentMonth.Month;
             var isSelected = SelectedDate.HasValue && DateUtils.IsSameDay(date, SelectedDate.Value);
-            var isToday = DateUtils.IsSameDay(date, DateTime.Today);
+            var isToday = DateUtils.IsSameDay(date, Today);
             var previewRange = PreviewRange ?? GetLocalPreviewRange();
             var effectiveRange = previewRange ?? Range;
             var isPreviewRange = previewRange.HasValue && DateUtils.IsBetween(date, previewRange.Value.Start, previewRange.Value.End);
@@ -78,7 +79,9 @@
     .Select(i => new SelectOption<int> { Value = i, Label = Localizer.L($"Months.{i}") })
     .ToList();
 
-    private List<SelectOption<int>> YearOptions => Enumerable.Range(DateTime.Today.Year - 100, 151)
+    private DateTime Today => TimeProvider.GetLocalNow().Date;
+
+    private List<SelectOption<int>> YearOptions => Enumerable.Range(Today.Year - 100, 151)
     .Select(year => new SelectOption<int> { Value = year, Label = year.ToString() })
     .ToList();
 

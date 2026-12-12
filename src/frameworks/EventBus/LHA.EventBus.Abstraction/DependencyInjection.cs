@@ -25,6 +25,7 @@ public static class DependencyInjection
             services.Configure(configure);
         }
 
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         // Null stores as defaults — replaced by EF Core / Dapper / Redis implementations
         services.TryAddSingleton<IOutboxStore, NullOutboxStore>();
         services.TryAddSingleton<IInboxStore, NullInboxStore>();

@@ -18,18 +18,21 @@ internal sealed class AuditingManager : IAuditingManager
     private readonly AuditingOptions _options;
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<AuditingManager> _logger;
+    private readonly TimeProvider _timeProvider;
 
     public AuditingManager(
         IAuditingStore auditingStore,
         IAuditUserProvider userProvider,
         IOptions<AuditingOptions> options,
         IServiceProvider serviceProvider,
+        TimeProvider timeProvider,
         ILogger<AuditingManager>? logger = null)
     {
         _auditingStore = auditingStore;
         _userProvider = userProvider;
         _options = options.Value;
         _serviceProvider = serviceProvider;
+        _timeProvider = timeProvider;
         _logger = logger ?? NullLogger<AuditingManager>.Instance;
     }
 
@@ -55,7 +58,7 @@ internal sealed class AuditingManager : IAuditingManager
             UserId = _userProvider.UserId,
             UserName = _userProvider.UserName,
             TenantId = _userProvider.TenantId,
-            ExecutionTime = TimeProvider.System.GetLocalNow()
+            ExecutionTime = _timeProvider.GetLocalNow()
         };
 
         // Execute pre-contributors

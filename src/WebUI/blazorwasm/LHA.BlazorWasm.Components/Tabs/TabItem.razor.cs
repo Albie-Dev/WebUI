@@ -59,6 +59,7 @@ public partial class TabItem : LHAComponentBase, IDisposable
 
     protected override void OnInitialized()
     {
+        base.OnInitialized();
         if (Parent is null)
             throw new InvalidOperationException($"{nameof(TabItem)} must be used inside a {nameof(Tabs)} component.");
 
@@ -107,6 +108,7 @@ public partial class TabItem : LHAComponentBase, IDisposable
 
     public override void Dispose()
     {
+        base.Dispose();
         if (_definition is not null)
             Parent?.UnregisterTab(_definition);
     }

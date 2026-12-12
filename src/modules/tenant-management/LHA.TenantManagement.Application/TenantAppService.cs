@@ -19,15 +19,18 @@ public sealed class TenantAppService : ApplicationService, ITenantAppService
     private readonly ITenantRepository _tenantRepository;
     private readonly TenantManager _tenantManager;
     private readonly IUnitOfWorkManager _unitOfWorkManager;
+    private readonly TimeProvider _timeProvider;
 
     public TenantAppService(
         ITenantRepository tenantRepository,
         TenantManager tenantManager,
-        IUnitOfWorkManager unitOfWorkManager)
+        IUnitOfWorkManager unitOfWorkManager,
+        TimeProvider timeProvider)
     {
         _tenantRepository = tenantRepository;
         _tenantManager = tenantManager;
         _unitOfWorkManager = unitOfWorkManager;
+        _timeProvider = timeProvider;
     }
 
     // ─── CRUD (ICrudAppService) ──────────────────────────────────────
@@ -66,7 +69,7 @@ public sealed class TenantAppService : ApplicationService, ITenantAppService
 
         foreach (var (name, value) in input.ConnectionStrings)
         {
-            tenant.AddOrUpdateConnectionString(name, value);
+            tenant.AddOrUpdateConnectionString(name, value, _timeProvider.GetUtcNow());
         }
 
         await _tenantRepository.InsertAsync(tenant);
@@ -144,7 +147,7 @@ public sealed class TenantAppService : ApplicationService, ITenantAppService
             new UnitOfWorkOptions { IsTransactional = true });
 
         var tenant = await _tenantRepository.GetAsync(tenantId, cancellationToken);
-        tenant.AddOrUpdateConnectionString(name, value);
+        tenant.AddOrUpdateConnectionString(name, value, _timeProvider.GetUtcNow());
         await _tenantRepository.UpdateAsync(tenant);
         await uow.CompleteAsync();
 
@@ -161,7 +164,7 @@ public sealed class TenantAppService : ApplicationService, ITenantAppService
             new UnitOfWorkOptions { IsTransactional = true });
 
         var tenant = await _tenantRepository.GetAsync(tenantId, cancellationToken);
-        tenant.RemoveConnectionString(name);
+        tenant.RemoveConnectionString(name, _timeProvider.GetUtcNow());
         await _tenantRepository.UpdateAsync(tenant);
         await uow.CompleteAsync();
 
@@ -177,7 +180,7 @@ public sealed class TenantAppService : ApplicationService, ITenantAppService
             new UnitOfWorkOptions { IsTransactional = true });
 
         var tenant = await _tenantRepository.GetAsync(id, cancellationToken);
-        tenant.Activate();
+        tenant.Activate(_timeProvider.GetUtcNow());
         await _tenantRepository.UpdateAsync(tenant);
         await uow.CompleteAsync();
 
@@ -191,7 +194,7 @@ public sealed class TenantAppService : ApplicationService, ITenantAppService
             new UnitOfWorkOptions { IsTransactional = true });
 
         var tenant = await _tenantRepository.GetAsync(id, cancellationToken);
-        tenant.Deactivate();
+        tenant.Deactivate(_timeProvider.GetUtcNow());
         await _tenantRepository.UpdateAsync(tenant);
         await uow.CompleteAsync();
 

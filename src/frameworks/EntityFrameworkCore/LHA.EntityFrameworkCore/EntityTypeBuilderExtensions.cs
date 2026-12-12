@@ -28,6 +28,8 @@ public static class EntityTypeBuilderExtensions
         builder.TryConfigureSoftDelete();
         builder.TryConfigureDeletionTime();
         builder.TryConfigureDeletionAudited();
+        builder.TryConfigureRestorationTime();
+        builder.TryConfigureRestorationAudited();
         builder.TryConfigureMayHaveCreator();
         builder.TryConfigureMustHaveCreator();
         builder.TryConfigureCreationTime();
@@ -99,6 +101,35 @@ public static class EntityTypeBuilderExtensions
         builder.Property(nameof(IDeletionAuditedObject.DeleterId))
             .IsRequired(false)
             .HasColumnName(nameof(IDeletionAuditedObject.DeleterId));
+    }
+
+    /// <summary>
+    /// Configures <see cref="IHasRestorationTime.RestorationTime"/> column.
+    /// </summary>
+    public static void TryConfigureRestorationTime(this EntityTypeBuilder builder)
+    {
+        if (!builder.Metadata.ClrType.IsAssignableTo(typeof(IHasRestorationTime)))
+            return;
+
+        builder.Property(nameof(IHasRestorationTime.RestorationTime))
+            .IsRequired(false)
+            .HasColumnName(nameof(IHasRestorationTime.RestorationTime));
+    }
+
+    /// <summary>
+    /// Configures <see cref="IRestorationAuditedObject.RestorerId"/> column.
+    /// Also applies restoration time configuration.
+    /// </summary>
+    public static void TryConfigureRestorationAudited(this EntityTypeBuilder builder)
+    {
+        if (!builder.Metadata.ClrType.IsAssignableTo(typeof(IRestorationAuditedObject)))
+            return;
+
+        builder.TryConfigureRestorationTime();
+
+        builder.Property(nameof(IRestorationAuditedObject.RestorerId))
+            .IsRequired(false)
+            .HasColumnName(nameof(IRestorationAuditedObject.RestorerId));
     }
 
     // ─── Creator ─────────────────────────────────────────────────────

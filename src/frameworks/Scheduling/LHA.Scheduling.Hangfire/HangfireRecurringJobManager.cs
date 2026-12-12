@@ -123,8 +123,8 @@ public sealed class HangfireRecurringJobManager : IRecurringJobManager
                 JobType = jobTypeRaw ?? "unknown",
                 Queue = queue,
                 TimeZoneId = tz ?? "UTC",
-                LastExecutedAt = DateTimeOffset.TryParse(lastExec, out var last) ? last : null,
-                NextExecutionAt = DateTimeOffset.TryParse(nextExec, out var next) ? next : null,
+                LastExecutionTime = DateTimeOffset.TryParse(lastExec, out var last) ? last : null,
+                NextExecutionTime = DateTimeOffset.TryParse(nextExec, out var next) ? next : null,
                 Status = RecurringJobStatus.Active
             });
         }

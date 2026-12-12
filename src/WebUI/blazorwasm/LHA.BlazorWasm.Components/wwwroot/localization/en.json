@@ -11,6 +11,8 @@
         "Clear": "Clear",
         "Start": "Start",
         "End": "End",
+        "Search": "Search...",
+        "NoData": "No data found",
         "Suggestions": "Try the following:",
         "ChangeLanguage": "Change language"
     },
@@ -139,6 +141,7 @@
         "Drag & Drop Image": "Drag & Drop Image",
         "Insert Code Block": "Insert Code Block",
         "Language": "Language",
+        "Select Language": "Select Language",
         "Paste your code here...": "Paste your code here...",
         "Insert Code": "Insert Code",
         "Emoji": "Emoji"
@@ -166,7 +169,32 @@
         "ApiTest": "API Test"
     },
     "Topbar": {
-        "SearchPlaceholder": "Search or type a command..."
+        "SearchPlaceholder": "Search or type a command...",
+        "Actions": "Actions",
+        "Profile": "Profile",
+        "Settings": "Settings",
+        "Appearance": "Appearance",
+        "Logout": "Sign Out",
+        "Guest": "Guest",
+        "Anonymous": "Anonymous",
+        "GoHome": "Go to homepage",
+        "OpenSearch": "Open search"
+    },
+    "Notifications": {
+        "Title": "Notifications",
+        "MarkAllAsRead": "Mark all as read",
+        "Empty": "No new notifications",
+        "ViewAll": "See all notifications",
+        "YearsAgo": "{0}y ago",
+        "MonthsAgo": "{0}mo ago",
+        "WeeksAgo": "{0}w ago",
+        "DaysAgo": "{0}d ago",
+        "HoursAgo": "{0}h ago",
+        "MinutesAgo": "{0}m ago",
+        "JustNow": "Just now"
+    },
+    "DataTable": {
+        "SelectedCount": "{0} selected"
     },
     "Search": {
         "CommandPalettePlaceholder": "What are you looking for?",

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using LHA.MultiTenancy;
 using LHA.MessageBroker;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -25,6 +26,8 @@ internal sealed class KafkaEventBus : IEventBus
     private readonly KafkaEventBusOptions _kafkaOptions;
     private readonly IOutboxStore _outboxStore;
     private readonly ILogger<KafkaEventBus> _logger;
+    private readonly TimeProvider _timeProvider;
+    private readonly ICurrentTenant _currentTenant;
 
     public KafkaEventBus(
         IMessagePublisher publisher,
@@ -33,6 +36,8 @@ internal sealed class KafkaEventBus : IEventBus
         IOptions<EventBusOptions> options,
         IOptions<KafkaEventBusOptions> kafkaOptions,
         IOutboxStore outboxStore,
+        TimeProvider timeProvider,
+        ICurrentTenant currentTenant,
         ILogger<KafkaEventBus>? logger = null)
     {
         _publisher = publisher;
@@ -41,6 +46,8 @@ internal sealed class KafkaEventBus : IEventBus
         _options = options.Value;
         _kafkaOptions = kafkaOptions.Value;
         _outboxStore = outboxStore;
+        _timeProvider = timeProvider;
+        _currentTenant = currentTenant;
         _logger = logger ?? NullLogger<KafkaEventBus>.Instance;
     }
 
@@ -52,6 +59,8 @@ internal sealed class KafkaEventBus : IEventBus
         where TEvent : class
     {
         ArgumentNullException.ThrowIfNull(@event);
+        if (@event is IntegrationEvent integrationEvent)
+            integrationEvent.EnsureOccurredTimeUtc(_timeProvider.GetUtcNow());
 
         var eventName = _nameResolver.GetName(typeof(TEvent));
         var eventVersion = _nameResolver.GetVersion(typeof(TEvent));
@@ -96,7 +105,7 @@ internal sealed class KafkaEventBus : IEventBus
             Source = metadata.Source,
             SchemaVersion = metadata.EventVersion.ToString(),
             PartitionKey = metadata.PartitionKey,
-            Timestamp = metadata.OccurredAtUtc,
+            Timestamp = metadata.OccurredTimeUtc,
             Metadata = new Dictionary<string, string>
             {
                 [MessageHeaders.EventName] = metadata.EventName,
@@ -130,7 +139,8 @@ internal sealed class KafkaEventBus : IEventBus
             EventVersion = metadata.EventVersion,
             Payload = payload,
             Metadata = metadata,
-            CreatedAtUtc = DateTimeOffset.UtcNow,
+            TenantId = metadata.TenantId,
+            CreationTimeUtc = _timeProvider.GetUtcNow(),
             PartitionKey = options.PartitionKey ?? metadata.PartitionKey
         }, ct);
 
@@ -145,10 +155,10 @@ internal sealed class KafkaEventBus : IEventBus
             EventName = eventName,
             EventVersion = eventVersion,
             EventId = ie?.EventId ?? Guid.CreateVersion7(),
-            OccurredAtUtc = ie?.OccurredAtUtc ?? DateTimeOffset.UtcNow,
+            OccurredTimeUtc = ie?.OccurredTimeUtc ?? _timeProvider.GetUtcNow(),
             CorrelationId = options.CorrelationId ?? ie?.CorrelationId,
             CausationId = options.CausationId ?? ie?.CausationId,
-            TenantId = ie?.TenantId,
+            TenantId = ie?.TenantId ?? _currentTenant.Id,
             PartitionKey = options.PartitionKey ?? ie?.PartitionKey ?? eventName,
             Region = options.TargetRegion ?? ie?.Region ?? _options.CurrentRegion,
             Source = ie?.Source ?? _options.ApplicationName,

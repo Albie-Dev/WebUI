@@ -74,7 +74,7 @@ public sealed class PermissionRegistrationService(
                     if (grant is null)
                     {
                         await grantRepo.InsertAsync(
-                            new IdentityPermissionGrant(
+                            new IdentityPermissionGrantEntity(
                                 Guid.CreateVersion7(), def.Name, "R", adminRoleKey),
                             ct);
                     }

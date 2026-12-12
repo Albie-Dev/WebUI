@@ -10,7 +10,8 @@ namespace LHA.TenantManagement.BackgroundWorker;
 /// </summary>
 public sealed class TenantCleanupWorker(
     IServiceScopeFactory scopeFactory,
-    ILogger<TenantCleanupWorker> logger) : BackgroundService
+    ILogger<TenantCleanupWorker> logger,
+    TimeProvider timeProvider) : BackgroundService
 {
     /// <summary>How often to run (default: every 6 hours).</summary>
     private static readonly TimeSpan Interval = TimeSpan.FromHours(6);
@@ -43,7 +44,7 @@ public sealed class TenantCleanupWorker(
         await using var scope = scopeFactory.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<TenantManagementDbContext>();
 
-        var cutoff = DateTimeOffset.UtcNow - RetentionPeriod;
+        var cutoff = timeProvider.GetUtcNow() - RetentionPeriod;
 
         // Bypass soft-delete filter
         dbContext.IsSoftDeleteFilterEnabled = false;
@@ -65,8 +66,8 @@ public sealed class TenantCleanupWorker(
                 .Where(cs => cs.TenantId == tenant.Id)
                 .ToListAsync(ct);
 
-            dbContext.TenantConnectionStrings.RemoveRange(connStrings);
-            dbContext.Tenants.Remove(tenant);
+            dbContext.HardDeleteRange(connStrings);
+            dbContext.HardDelete(tenant);
         }
 
         await dbContext.SaveChangesAsync(ct);

@@ -7,5 +7,5 @@ public record SendBulkNotificationDto(
     List<SendNotificationDto> Recipients,
     Guid? TemplateId,
     Dictionary<string, object>? TemplateVariables,
-    DateTimeOffset? ExpiresAt,
+    DateTimeOffset? ExpirationTime,
     List<CNotificationChannel>? Channels);

@@ -152,6 +152,8 @@ namespace LHA.BlazorWasm.Modules.Host.AuditLogs.Pages
             CEntityChangeType.Created => CBadgeSemantic.Completed,
             CEntityChangeType.Updated => CBadgeSemantic.Processing,
             CEntityChangeType.Deleted => CBadgeSemantic.Deleted,
+            CEntityChangeType.HardDeleted => CBadgeSemantic.Deleted,
+            CEntityChangeType.Restored => CBadgeSemantic.Completed,
             _ => CBadgeSemantic.Unknown
         };
 

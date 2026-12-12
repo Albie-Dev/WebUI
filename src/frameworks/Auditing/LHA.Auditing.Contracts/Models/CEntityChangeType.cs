@@ -16,7 +16,17 @@ public enum CEntityChangeType : byte
     Updated = 1,
 
     /// <summary>
-    /// 2 - Deleted: An entity was deleted (or soft-deleted).
+    /// 2 - Deleted: An entity was soft-deleted.
     /// </summary>
-    Deleted = 2
+    Deleted = 2,
+
+    /// <summary>
+    /// 3 - HardDeleted: An entity was physically removed from storage.
+    /// </summary>
+    HardDeleted = 3,
+
+    /// <summary>
+    /// 4 - Restored: A soft-deleted entity was restored.
+    /// </summary>
+    Restored = 4
 }

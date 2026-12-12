@@ -72,12 +72,12 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
                 c => c.Aggregate(0, (a, v) => HashCode.Combine(a, v.Key.GetHashCode(), v.Value != null ? v.Value.GetHashCode() : 0)),
                 c => new Dictionary<string, object>(c)));
 
-        b.Property(e => e.ScheduledAt);
-        b.Property(e => e.ExpiresAt);
-        b.Property(e => e.SentAt);
-        b.Property(e => e.DeliveredAt);
-        b.Property(e => e.ReadAt);
-        b.Property(e => e.FailedAt);
+        b.Property(e => e.ScheduledTime);
+        b.Property(e => e.ExpirationTime);
+        b.Property(e => e.SentTime);
+        b.Property(e => e.DeliveryTime);
+        b.Property(e => e.ReadTime);
+        b.Property(e => e.FailureTime);
 
         b.Property(e => e.RetryCount).IsRequired().HasDefaultValue(0);
         b.Property(e => e.MaxRetries).IsRequired().HasDefaultValue(3);
@@ -103,9 +103,9 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
             channel.Property(c => c.ExternalId)
                 .HasMaxLength(NotificationDbConsts.MaxExternalIdLength);
 
-            channel.Property(c => c.SentAt);
-            channel.Property(c => c.DeliveredAt);
-            channel.Property(c => c.FailedAt);
+            channel.Property(c => c.SentTime);
+            channel.Property(c => c.DeliveryTime);
+            channel.Property(c => c.FailureTime);
 
             channel.Property(c => c.FailureReason)
                 .HasMaxLength(NotificationDbConsts.MaxFailureReasonLength);

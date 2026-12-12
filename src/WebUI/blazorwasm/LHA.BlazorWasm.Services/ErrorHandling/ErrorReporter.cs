@@ -9,17 +9,19 @@ namespace LHA.BlazorWasm.Services.ErrorHandling;
 internal sealed class ErrorReporter : IErrorReporter
 {
     private readonly ILogger<ErrorReporter> _logger;
+    private readonly TimeProvider _timeProvider;
 
-    public ErrorReporter(ILogger<ErrorReporter> logger)
+    public ErrorReporter(ILogger<ErrorReporter> logger, TimeProvider timeProvider)
     {
         _logger = logger;
+        _timeProvider = timeProvider;
     }
 
     /// <inheritdoc />
     public ErrorReport ReportError(Exception exception, string? url = null)
     {
         var errorId = Guid.NewGuid().ToString("N")[..8];
-        var timestamp = DateTimeOffset.UtcNow.ToLocalTime();
+        var timestamp = _timeProvider.GetLocalNow();
 
         var report = new ErrorReport
         {

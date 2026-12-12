@@ -48,7 +48,7 @@ public partial class TimeRangePicker<TInner> : PickerBase<DateRange<TInner>>
         }
         else
         {
-            SetStateFromTime(StartState, DateTime.Today.AddHours(9));
+            SetStateFromTime(StartState, CurrentDate.Date.AddHours(9));
         }
 
         if (end.HasValue)
@@ -57,7 +57,7 @@ public partial class TimeRangePicker<TInner> : PickerBase<DateRange<TInner>>
         }
         else
         {
-            SetStateFromTime(EndState, DateTime.Today.AddHours(17));
+            SetStateFromTime(EndState, CurrentDate.Date.AddHours(17));
         }
     }
 
@@ -102,7 +102,8 @@ public partial class TimeRangePicker<TInner> : PickerBase<DateRange<TInner>>
             if (state.AmPm == "PM" && h < 12) h += 12;
             if (state.AmPm == "AM" && h == 12) h = 0;
         }
-        return new DateTime(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day, h, state.SelectedMinute, 0);
+        var today = CurrentDate.Date;
+        return new DateTime(today.Year, today.Month, today.Day, h, state.SelectedMinute, 0);
     }
 
     private async Task ConfirmSelection()

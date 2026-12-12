@@ -14,17 +14,20 @@ public sealed class NotificationAppService : ApplicationService, INotificationSe
     private readonly IUnitOfWorkManager _uowManager;
     private readonly IUnreadCountCache _unreadCountCache;
     private readonly ICurrentTenant _currentTenant;
+    private readonly TimeProvider _timeProvider;
 
     public NotificationAppService(
         INotificationRepository notificationRepository,
         IUnitOfWorkManager uowManager,
         IUnreadCountCache unreadCountCache,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        TimeProvider timeProvider)
     {
         _notificationRepository = notificationRepository;
         _uowManager = uowManager;
         _unreadCountCache = unreadCountCache;
         _currentTenant = currentTenant;
+        _timeProvider = timeProvider;
     }
 
     public async Task<NotificationDto> SendAsync(SendNotificationDto request, CancellationToken cancellationToken = default)
@@ -39,13 +42,14 @@ public sealed class NotificationAppService : ApplicationService, INotificationSe
             priority: request.Priority,
             subject: request.Subject,
             body: request.Body,
+            occurredAt: _timeProvider.GetUtcNow(),
             actionUrl: request.ActionUrl,
             templateId: request.TemplateId,
             templateVariables: request.TemplateVariables,
             data: request.Data);
 
-        if (request.ExpiresAt.HasValue)
-            entity.SetExpiresAt(request.ExpiresAt.Value);
+        if (request.ExpirationTime.HasValue)
+            entity.SetExpirationTime(request.ExpirationTime.Value);
 
         if (request.Tags != null)
             foreach (var tag in request.Tags)
@@ -70,15 +74,16 @@ public sealed class NotificationAppService : ApplicationService, INotificationSe
             priority: request.Priority,
             subject: request.Subject,
             body: request.Body,
+            occurredAt: _timeProvider.GetUtcNow(),
             actionUrl: request.ActionUrl,
             templateId: request.TemplateId,
             templateVariables: request.TemplateVariables,
             data: request.Data);
 
-        entity.ScheduleFor(request.ScheduledAt);
+        entity.ScheduleFor(request.ScheduledTime);
 
-        if (request.ExpiresAt.HasValue)
-            entity.SetExpiresAt(request.ExpiresAt.Value);
+        if (request.ExpirationTime.HasValue)
+            entity.SetExpirationTime(request.ExpirationTime.Value);
 
         if (request.Tags != null)
             foreach (var tag in request.Tags)
@@ -122,7 +127,7 @@ public sealed class NotificationAppService : ApplicationService, INotificationSe
         var entity = await _notificationRepository.FindAsync(id, cancellationToken);
         if (entity is null) return null;
 
-        entity.MarkAsRead(DateTimeOffset.UtcNow);
+        entity.MarkAsRead(_timeProvider.GetUtcNow());
         await _notificationRepository.UpdateAsync(entity, cancellationToken);
         await _unreadCountCache.DecrementUnreadCountAsync(entity.TenantId ?? Guid.Empty, entity.RecipientId, cancellationToken);
         await uow.CompleteAsync();
@@ -220,12 +225,12 @@ public sealed class NotificationAppService : ApplicationService, INotificationSe
         ActionUrl: e.ActionUrl,
         TemplateId: e.TemplateId?.ToString(),
         TemplateVariables: e.TemplateVariables,
-        ScheduledAt: e.ScheduledAt,
-        ExpiresAt: e.ExpiresAt,
-        SentAt: e.SentAt,
-        DeliveredAt: e.DeliveredAt,
-        ReadAt: e.ReadAt,
-        FailedAt: e.FailedAt,
+        ScheduledTime: e.ScheduledTime,
+        ExpirationTime: e.ExpirationTime,
+        SentTime: e.SentTime,
+        DeliveryTime: e.DeliveryTime,
+        ReadTime: e.ReadTime,
+        FailureTime: e.FailureTime,
         RetryCount: e.RetryCount,
         MaxRetries: e.MaxRetries,
         Channels: e.Channels.Select(c => new NotificationChannelDto(
@@ -233,15 +238,15 @@ public sealed class NotificationAppService : ApplicationService, INotificationSe
             c.Status,
             c.ProviderType,
             c.ExternalId,
-            c.SentAt,
-            c.DeliveredAt,
-            c.FailedAt,
+            c.SentTime,
+            c.DeliveryTime,
+            c.FailureTime,
             c.FailureReason,
             c.RetryCount,
             c.Metadata)).ToList(),
         Tags: e.Tags,
-        CreatedAt: e.CreationTime,
-        UpdatedAt: e.LastModificationTime ?? e.CreationTime);
+        CreationTime: e.CreationTime,
+        LastModificationTime: e.LastModificationTime ?? e.CreationTime);
 
     private static NotificationSummaryDto MapToSummaryDto(NotificationEntity e) => new(
         Id: e.Id,
@@ -251,5 +256,5 @@ public sealed class NotificationAppService : ApplicationService, INotificationSe
         Priority: e.Priority,
         Status: e.Status,
         Subject: e.Subject,
-        CreatedAt: e.CreationTime);
+        CreationTime: e.CreationTime);
 }

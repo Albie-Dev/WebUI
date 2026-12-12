@@ -20,6 +20,7 @@ public sealed class KafkaConsumerBackgroundService<T> : BackgroundService where 
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly KafkaOptions _options;
     private readonly ILogger<KafkaConsumerBackgroundService<T>> _logger;
+    private readonly TimeProvider _timeProvider;
     private readonly string _topic;
     private readonly string? _tenantIdFilter;
 
@@ -29,6 +30,7 @@ public sealed class KafkaConsumerBackgroundService<T> : BackgroundService where 
         IServiceScopeFactory scopeFactory,
         IOptions<KafkaOptions> options,
         ILogger<KafkaConsumerBackgroundService<T>> logger,
+        TimeProvider timeProvider,
         string topic,
         string? tenantIdFilter = null)
     {
@@ -37,6 +39,7 @@ public sealed class KafkaConsumerBackgroundService<T> : BackgroundService where 
         _scopeFactory = scopeFactory;
         _options = options.Value;
         _logger = logger;
+        _timeProvider = timeProvider;
         _topic = topic;
         _tenantIdFilter = tenantIdFilter;
     }
@@ -180,7 +183,7 @@ public sealed class KafkaConsumerBackgroundService<T> : BackgroundService where 
             Destination = result.Topic,
             Timestamp = result.Message.Timestamp.Type != TimestampType.NotAvailable
                 ? DateTimeOffset.FromUnixTimeMilliseconds(result.Message.Timestamp.UnixTimestampMs)
-                : DateTimeOffset.UtcNow,
+                : _timeProvider.GetUtcNow(),
             Headers = headers,
             BrokerMetadata = new Dictionary<string, object>
             {

@@ -5,4 +5,4 @@ public record CreateBatchDto(
     Guid? TemplateId,
     List<BatchRecipientDto> Recipients,
     List<string>? Tags,
-    DateTimeOffset? ScheduledAt);
+    DateTimeOffset? ScheduledTime);

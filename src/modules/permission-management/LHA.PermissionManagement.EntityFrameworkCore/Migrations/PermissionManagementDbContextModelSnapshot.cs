@@ -17,12 +17,12 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.3")
+                .HasAnnotation("ProductVersion", "10.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("LHA.EntityFrameworkCore.InboxMessage", b =>
+            modelBuilder.Entity("LHA.EntityFrameworkCore.InboxMessageEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
@@ -32,6 +32,22 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<DateTimeOffset>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("DeleterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("DeleterId");
+
+                    b.Property<DateTimeOffset?>("DeletionTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("DeletionTime");
+
                     b.Property<Guid>("EventId")
                         .HasColumnType("uuid");
 
@@ -40,11 +56,34 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<DateTimeOffset?>("ProcessedAtUtc")
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTimeOffset?>("LastModificationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("LastModifierId");
+
+                    b.Property<DateTimeOffset?>("ProcessedTimeUtc")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTimeOffset>("ReceivedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
 
                     b.HasKey("Id");
 
@@ -55,13 +94,26 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                     b.ToTable("__InboxMessages", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.EntityFrameworkCore.OutboxMessage", b =>
+            modelBuilder.Entity("LHA.EntityFrameworkCore.OutboxMessageEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateTimeOffset>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<Guid?>("DeleterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("DeleterId");
+
+                    b.Property<DateTimeOffset?>("DeletionTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("DeletionTime");
 
                     b.Property<string>("EventName")
                         .IsRequired()
@@ -72,6 +124,20 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(1);
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("IsDeleted");
+
+                    b.Property<DateTimeOffset?>("LastModificationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("LastModificationTime");
+
+                    b.Property<Guid?>("LastModifierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("LastModifierId");
 
                     b.Property<string>("MetadataJson")
                         .HasColumnType("jsonb");
@@ -84,24 +150,36 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                         .IsRequired()
                         .HasColumnType("bytea");
 
-                    b.Property<DateTimeOffset?>("ProcessedAtUtc")
+                    b.Property<DateTimeOffset?>("ProcessedTimeUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
 
                     b.Property<int>("RetryCount")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(0);
 
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedAtUtc")
+                    b.HasIndex("CreationTime")
                         .HasDatabaseName("IX_OutboxMessages_Pending")
-                        .HasFilter("\"ProcessedAtUtc\" IS NULL");
+                        .HasFilter("\"ProcessedTimeUtc\" IS NULL");
 
                     b.ToTable("__OutboxMessages", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionDefinition", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionDefinitions.PermissionDefinitionEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -119,6 +197,11 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                     b.Property<string>("GroupName")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
+
+                    b.Property<int>("MultiTenancySide")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -140,7 +223,7 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                     b.ToTable("PermissionDefinitions", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGrant", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGrants.PermissionGrantEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -176,7 +259,7 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                     b.ToTable("PermissionGrants", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGroup", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGroups.PermissionGroupEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -239,6 +322,14 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
                     b.Property<string>("ServiceName")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -252,7 +343,7 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                     b.ToTable("PermissionGroups", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGroupItem", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGroups.PermissionGroupItemEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -272,7 +363,7 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                     b.ToTable("PermissionGroupItems", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionTemplate", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionTemplates.PermissionTemplateEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -335,6 +426,14 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<DateTimeOffset?>("RestorationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("RestorationTime");
+
+                    b.Property<Guid?>("RestorerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("RestorerId");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
@@ -343,7 +442,7 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                     b.ToTable("PermissionTemplates", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionTemplateItem", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionTemplates.PermissionTemplateItemEntity", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -363,30 +462,30 @@ namespace LHA.PermissionManagement.EntityFrameworkCore.Migrations
                     b.ToTable("PermissionTemplateItems", (string)null);
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGroupItem", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGroups.PermissionGroupItemEntity", b =>
                 {
-                    b.HasOne("LHA.PermissionManagement.Domain.PermissionGroup", null)
+                    b.HasOne("LHA.PermissionManagement.Domain.PermissionGroups.PermissionGroupEntity", null)
                         .WithMany("Items")
                         .HasForeignKey("PermissionGroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionTemplateItem", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionTemplates.PermissionTemplateItemEntity", b =>
                 {
-                    b.HasOne("LHA.PermissionManagement.Domain.PermissionTemplate", null)
+                    b.HasOne("LHA.PermissionManagement.Domain.PermissionTemplates.PermissionTemplateEntity", null)
                         .WithMany("Items")
                         .HasForeignKey("PermissionTemplateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGroup", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionGroups.PermissionGroupEntity", b =>
                 {
                     b.Navigation("Items");
                 });
 
-            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionTemplate", b =>
+            modelBuilder.Entity("LHA.PermissionManagement.Domain.PermissionTemplates.PermissionTemplateEntity", b =>
                 {
                     b.Navigation("Items");
                 });

@@ -9,7 +9,7 @@ public sealed class TenantCreatedEventHandler(ILogger<TenantCreatedEventHandler>
     public Task HandleAsync(TenantCreatedEto @event, EventContext context, CancellationToken cancellationToken = default)
     {
         logger.LogInformation(
-            "Tenant created: {TenantId} — Name: {Name}, CreatedAt: {CreationTime}",
+            "Tenant created: {TenantId} — Name: {Name}, CreationTime: {CreationTime}",
             @event.TenantId, @event.Name, @event.CreationTime);
 
         return Task.CompletedTask;

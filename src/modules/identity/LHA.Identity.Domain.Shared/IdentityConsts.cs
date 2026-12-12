@@ -1,7 +1,7 @@
 namespace LHA.Identity.Domain.Shared;
 
 /// <summary>
-/// Constants for <c>IdentityUser</c> entity field constraints.
+/// Constants for <c>IdentityUserEntity</c> entity field constraints.
 /// </summary>
 public static class IdentityUserConsts
 {
@@ -15,7 +15,7 @@ public static class IdentityUserConsts
 }
 
 /// <summary>
-/// Constants for <c>IdentityRole</c> entity field constraints.
+/// Constants for <c>IdentityRoleEntity</c> entity field constraints.
 /// </summary>
 public static class IdentityRoleConsts
 {
@@ -23,7 +23,7 @@ public static class IdentityRoleConsts
 }
 
 /// <summary>
-/// Constants for <c>IdentityClaimType</c> entity field constraints.
+/// Constants for <c>IdentityClaimTypeEntity</c> entity field constraints.
 /// </summary>
 public static class IdentityClaimTypeConsts
 {
@@ -43,7 +43,7 @@ public static class IdentityClaimConsts
 }
 
 /// <summary>
-/// Constants for <c>IdentityUserLogin</c> entity field constraints.
+/// Constants for <c>IdentityUserLoginEntity</c> entity field constraints.
 /// </summary>
 public static class IdentityUserLoginConsts
 {
@@ -53,7 +53,7 @@ public static class IdentityUserLoginConsts
 }
 
 /// <summary>
-/// Constants for <c>IdentityUserToken</c> entity field constraints.
+/// Constants for <c>IdentityUserTokenEntity</c> entity field constraints.
 /// </summary>
 public static class IdentityUserTokenConsts
 {
@@ -63,7 +63,7 @@ public static class IdentityUserTokenConsts
 }
 
 /// <summary>
-/// Constants for <c>IdentitySecurityLog</c> entity field constraints.
+/// Constants for <c>IdentitySecurityLogEntity</c> entity field constraints.
 /// </summary>
 public static class IdentitySecurityLogConsts
 {
@@ -80,7 +80,7 @@ public static class IdentitySecurityLogConsts
 }
 
 /// <summary>
-/// Constants for <c>IdentityPermissionGrant</c> entity field constraints.
+/// Constants for <c>IdentityPermissionGrantEntity</c> entity field constraints.
 /// </summary>
 public static class IdentityPermissionGrantConsts
 {

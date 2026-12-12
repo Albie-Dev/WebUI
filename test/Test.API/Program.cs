@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 
 // Add services to the container.
 builder.Services.AddOpenApi();
@@ -33,10 +34,10 @@ app.UseHttpsRedirection();
 
 // GET api/weather
 var summaries = new[] { "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching" };
-app.MapGet("api/weather", () =>
+app.MapGet("api/weather", (TimeProvider timeProvider) =>
 {
     return Enumerable.Range(1, 5).Select(index => new WeatherForecast(
-        DateTime.Now.AddDays(index),
+        timeProvider.GetLocalNow().DateTime.AddDays(index),
         Random.Shared.Next(-20, 55),
         summaries[Random.Shared.Next(summaries.Length)]
     )).ToArray();

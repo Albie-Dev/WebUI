@@ -13,4 +13,4 @@ public record TemplateVersionDto(
     string? PushBody,
     List<TemplateVariableDefinitionDto> Variables,
     bool IsDefault,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreationTime);

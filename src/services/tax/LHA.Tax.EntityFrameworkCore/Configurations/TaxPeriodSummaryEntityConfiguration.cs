@@ -44,9 +44,9 @@ public sealed class TaxPeriodSummaryEntityConfiguration : IEntityTypeConfigurati
             .HasConversion<byte>()
             .HasColumnType("tinyint");
 
-        b.Property(e => e.SubmittedAt);
+        b.Property(e => e.SubmissionTime);
 
-        b.Property(e => e.PaidAt);
+        b.Property(e => e.PaymentTime);
 
         b.Property(e => e.AuthorityReferenceNumber)
             .HasMaxLength(TaxDbConsts.MaxAuthorityReferenceLength);

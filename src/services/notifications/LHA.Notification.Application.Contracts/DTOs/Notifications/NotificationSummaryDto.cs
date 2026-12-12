@@ -10,4 +10,4 @@ public record NotificationSummaryDto(
     CNotificationPriority Priority,
     CDeliveryStatus Status,
     string? Subject,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreationTime);

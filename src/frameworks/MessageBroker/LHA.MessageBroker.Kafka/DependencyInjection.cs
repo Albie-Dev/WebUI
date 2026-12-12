@@ -24,6 +24,7 @@ public static class DependencyInjection
         Action<KafkaOptions> configure)
     {
         services.Configure(configure);
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
 
         // Core infrastructure
         services.TryAddSingleton<KafkaConnectionFactory>();
@@ -67,6 +68,7 @@ public static class DependencyInjection
                 sp.GetRequiredService<IServiceScopeFactory>(),
                 sp.GetRequiredService<IOptions<KafkaOptions>>(),
                 sp.GetRequiredService<ILogger<KafkaConsumerBackgroundService<TPayload>>>(),
+                sp.GetRequiredService<TimeProvider>(),
                 topic,
                 tenantIdFilter);
         });

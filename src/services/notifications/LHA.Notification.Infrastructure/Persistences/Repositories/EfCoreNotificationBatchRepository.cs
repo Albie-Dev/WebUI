@@ -40,7 +40,7 @@ public sealed class EfCoreNotificationBatchRepository
         var dbSet = await GetDbSetAsync();
         return await dbSet
             .Where(b => b.Status == CBatchStatus.Processing)
-            .OrderBy(b => b.StartedAt)
+            .OrderBy(b => b.StartTime)
             .ToListAsync(cancellationToken);
     }
 
@@ -50,7 +50,7 @@ public sealed class EfCoreNotificationBatchRepository
         var dbSet = await GetDbSetAsync();
         return await dbSet
             .Where(b => b.Status == CBatchStatus.Scheduled)
-            .OrderBy(b => b.ScheduledAt)
+            .OrderBy(b => b.ScheduledTime)
             .ToListAsync(cancellationToken);
     }
 

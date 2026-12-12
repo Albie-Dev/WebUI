@@ -31,7 +31,7 @@ public sealed class MessageEnvelope<TPayload> where TPayload : class
     public string SchemaVersion { get; init; } = "1.0";
 
     /// <summary>UTC timestamp when the message was created.</summary>
-    public DateTimeOffset Timestamp { get; init; } = DateTimeOffset.UtcNow;
+    public required DateTimeOffset Timestamp { get; init; }
 
     /// <summary>The message payload.</summary>
     public required TPayload Payload { get; init; }

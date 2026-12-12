@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 namespace LHA.Security.Keys;
 
-public record SessionKey(byte[] Key, DateTimeOffset ExpiresAt);
+public record SessionKey(byte[] Key, DateTimeOffset ExpirationTime);
 
 public interface IKeyRotationService
 {
@@ -14,16 +14,18 @@ public class KeyRotationService : IKeyRotationService
 {
     private SessionKey _currentKey;
     private readonly int _rotationSeconds;
+    private readonly TimeProvider _timeProvider;
 
-    public KeyRotationService(int rotationSeconds = 300)
+    public KeyRotationService(TimeProvider timeProvider, int rotationSeconds = 300)
     {
         _rotationSeconds = rotationSeconds;
+        _timeProvider = timeProvider;
         _currentKey = GenerateNewKey();
     }
 
     public SessionKey GetCurrentKey()
     {
-        if (DateTimeOffset.UtcNow >= _currentKey.ExpiresAt)
+        if (_timeProvider.GetUtcNow() >= _currentKey.ExpirationTime)
         {
             return RotateKey();
         }
@@ -40,6 +42,6 @@ public class KeyRotationService : IKeyRotationService
     {
         var key = new byte[32]; // AES-256
         RandomNumberGenerator.Fill(key);
-        return new SessionKey(key, DateTimeOffset.UtcNow.AddSeconds(_rotationSeconds));
+        return new SessionKey(key, _timeProvider.GetUtcNow().AddSeconds(_rotationSeconds));
     }
 }

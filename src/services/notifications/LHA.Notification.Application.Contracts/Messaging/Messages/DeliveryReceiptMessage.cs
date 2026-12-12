@@ -8,4 +8,4 @@ public record DeliveryReceiptMessage(
     Guid RecipientId,
     CDeliveryStatus Status,
     string? FailureReason,
-    DateTimeOffset ReceivedAt);
+    DateTimeOffset ReceivedTime);

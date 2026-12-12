@@ -44,7 +44,7 @@ public class ServerDto
     /// <summary>
     /// Timestamp when the server instance was started.
     /// </summary>
-    public DateTime StartedAt { get; set; }
+    public DateTime StartTime { get; set; }
 
     /// <summary>
     /// List of queue names this server is configured to process.
@@ -75,7 +75,7 @@ public class JobDetailsDto
     /// <summary>
     /// Timestamp when the job was created.
     /// </summary>
-    public DateTime? CreatedAt { get; set; }
+    public DateTime? CreationTime { get; set; }
 
     /// <summary>
     /// Arbitrary key-value properties attached to the job.
@@ -90,7 +90,7 @@ public class JobDetailsDto
     /// <summary>
     /// Timestamp when the job is scheduled to expire.
     /// </summary>
-    public DateTime? ExpireAt { get; set; }
+    public DateTime? ExpirationTime { get; set; }
 }
 
 /// <summary>
@@ -106,7 +106,7 @@ public class StateHistoryDto
     /// <summary>
     /// Timestamp when this state was applied.
     /// </summary>
-    public DateTime CreatedAt { get; set; }
+    public DateTime CreationTime { get; set; }
 
     /// <summary>
     /// Optional reason describing why the state transition occurred.
@@ -208,7 +208,7 @@ public class FetchedJobDto
     /// <summary>
     /// Timestamp when the job was fetched from the queue.
     /// </summary>
-    public DateTime? FetchedAt { get; set; }
+    public DateTime? FetchTime { get; set; }
 }
 
 /// <summary>
@@ -244,7 +244,7 @@ public class ProcessingJobDto
     /// <summary>
     /// Timestamp when the job started processing.
     /// </summary>
-    public DateTime? StartedAt { get; set; }
+    public DateTime? StartTime { get; set; }
 }
 
 /// <summary>
@@ -270,12 +270,12 @@ public class ScheduledJobDto
     /// <summary>
     /// Timestamp when the job is scheduled to be enqueued.
     /// </summary>
-    public DateTime EnqueueAt { get; set; }
+    public DateTime EnqueueTime { get; set; }
 
     /// <summary>
     /// Timestamp when the job was placed in the scheduled state.
     /// </summary>
-    public DateTime? ScheduledAt { get; set; }
+    public DateTime? ScheduledTime { get; set; }
 
     /// <summary>
     /// Indicates whether the job is still in the <c>Scheduled</c> state.
@@ -316,7 +316,7 @@ public class SucceededJobDto
     /// <summary>
     /// Timestamp when the job transitioned to the <c>Succeeded</c> state.
     /// </summary>
-    public DateTime? SucceededAt { get; set; }
+    public DateTime? SuccessTime { get; set; }
 
     /// <summary>
     /// Indicates whether the job is still in the <c>Succeeded</c> state.
@@ -347,7 +347,7 @@ public class DeletedJobDto
     /// <summary>
     /// Timestamp when the job was deleted.
     /// </summary>
-    public DateTime? DeletedAt { get; set; }
+    public DateTime? DeletionTime { get; set; }
 
     /// <summary>
     /// Indicates whether the job is still in the <c>Deleted</c> state.

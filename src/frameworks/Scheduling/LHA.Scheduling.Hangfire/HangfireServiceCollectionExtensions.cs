@@ -24,6 +24,7 @@ public static class HangfireServiceCollectionExtensions
         this IServiceCollection services,
         Action<HangfireSchedulingOptions> configure)
     {
+        services.TryAddSingleton<TimeProvider>(TimeProvider.System);
         var options = new HangfireSchedulingOptions();
         configure(options);
 

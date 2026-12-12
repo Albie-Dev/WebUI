@@ -7,6 +7,12 @@ namespace LHA.BlazorWasm.Services.Toast;
 internal sealed class ToastService : IToastService
 {
     private const int MaxVisibleToasts = 5;
+    private readonly TimeProvider _timeProvider;
+
+    public ToastService(TimeProvider timeProvider)
+    {
+        _timeProvider = timeProvider;
+    }
 
     public ToastState State { get; } = new();
 
@@ -22,7 +28,8 @@ internal sealed class ToastService : IToastService
             Title = title,
             Message = message,
             Level = level,
-            Duration = duration
+            Duration = duration,
+            CreationTime = _timeProvider.GetUtcNow().UtcDateTime
         };
 
         State.AddToast(toast, MaxVisibleToasts);

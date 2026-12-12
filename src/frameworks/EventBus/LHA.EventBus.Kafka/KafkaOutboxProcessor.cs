@@ -92,13 +92,13 @@ internal sealed class KafkaOutboxProcessor
         {
             MessageId = message.Id.ToString("N"),
             Payload = message.Payload,
-            TenantId = message.Metadata?.TenantId?.ToString(),
+            TenantId = (message.TenantId ?? message.Metadata?.TenantId)?.ToString(),
             CorrelationId = message.Metadata?.CorrelationId?.ToString(),
             CausationId = message.Metadata?.CausationId?.ToString(),
             Source = message.Metadata?.Source,
             SchemaVersion = message.EventVersion.ToString(),
             PartitionKey = message.PartitionKey ?? message.EventName, // Default partition key to event name for ordering
-            Timestamp = message.CreatedAtUtc,
+            Timestamp = message.CreationTimeUtc,
             Metadata = new Dictionary<string, string>
             {
                 [MessageHeaders.EventName] = message.EventName,

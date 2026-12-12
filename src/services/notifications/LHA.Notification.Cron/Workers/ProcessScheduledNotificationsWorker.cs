@@ -24,7 +24,7 @@ public sealed class ProcessScheduledNotificationsWorker : HangfirePeriodicBackgr
         Logger.LogDebug("Checking for scheduled notifications ready to send...");
 
         // TODO: Resolve INotificationRepository from a scope,
-        // query notifications where ScheduledAt <= UtcNow and Status = Scheduled,
+        // query notifications where ScheduledTime <= UtcNow and Status = Scheduled,
         // enqueue each through the channel pipeline for delivery.
 
         await Task.CompletedTask;
