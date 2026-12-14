@@ -184,7 +184,7 @@
 
 .lha-sidebar__content::-webkit-scrollbar-thumb {
     background-color: var(--sidebar-scrollbar-thumb);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
 }
 
 .lha-sidebar__content::-webkit-scrollbar-thumb:hover {
@@ -217,7 +217,7 @@
 .lha-sidebar__resize-indicator {
     width: 2px;
     height: 32px;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     background-color: var(--sidebar-resize-handle);
     transition: background-color 150ms ease, height 150ms ease;
 }
@@ -235,7 +235,7 @@
     height: 28px !important;
     min-width: 28px !important;
     min-height: 28px !important;
-    border-radius: 50% !important;
+    border-radius: var(--radius-circle) !important;
     background-color: var(--sidebar-bg) !important;
     border: 1px solid var(--sidebar-text-muted) !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18) !important;

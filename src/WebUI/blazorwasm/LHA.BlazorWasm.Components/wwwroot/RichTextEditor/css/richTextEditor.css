@@ -13,10 +13,10 @@
     --rte-btn-size: 32px;
     --rte-btn-radius: 5px;
     --rte-btn-hover-bg: #e2e6ed;
-    --rte-btn-active-bg: #d0d5dd;
-    --rte-btn-active-color: #1a73e8;
-    --rte-btn-active-highlight: #dbeafe;
-    --rte-btn-active-highlight-hover: #bfdbfe;
+    --rte-btn-active-bg: var(--active-color-soft);
+    --rte-btn-active-color: var(--active-color);
+    --rte-btn-active-highlight: var(--active-color-soft);
+    --rte-btn-active-highlight-hover: var(--active-color-soft);
     --rte-icon-color: #374151;
     --rte-content-bg: #ffffff;
     --rte-content-color: #1f2937;
@@ -24,8 +24,8 @@
     --rte-status-bg: #f4f5f7;
     --rte-status-color: #6b7280;
     --rte-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    --rte-primary: #1a73e8;
-    --rte-primary-hover: #1557b0;
+    --rte-primary: var(--active-color);
+    --rte-primary-hover: var(--primary-hover);
     --rte-danger: #e53e3e;
     --rte-transition: 0.15s ease;
     --rte-popup-bg: #ffffff;
@@ -52,18 +52,18 @@
     --rte-toolbar-bg: #1e2229;
     --rte-toolbar-border: #2a3040;
     --rte-btn-hover-bg: #2a3347;
-    --rte-btn-active-bg: #334155;
-    --rte-btn-active-color: #818cf8;
-    --rte-btn-active-highlight: #2d2a5e;
-    --rte-btn-active-highlight-hover: #3b3680;
+    --rte-btn-active-bg: var(--active-color-soft);
+    --rte-btn-active-color: var(--active-color);
+    --rte-btn-active-highlight: var(--active-color-soft);
+    --rte-btn-active-highlight-hover: var(--active-color-soft);
     --rte-icon-color: #d1d5db;
     --rte-content-bg: #0f1115;
     --rte-content-color: #e2e8f0;
     --rte-status-bg: #1e2229;
     --rte-status-color: #94a3b8;
     --rte-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
-    --rte-primary: #818cf8;
-    --rte-primary-hover: #a5b4fc;
+    --rte-primary: var(--active-color);
+    --rte-primary-hover: var(--primary-hover);
     --rte-danger: #fda29b;
     --rte-popup-bg: #151921;
     --rte-popup-border: #1e293b;
@@ -943,8 +943,8 @@ body.rte-fullscreen-active .page-content {
 }
 
 .theme-dark .rte-char-item:hover {
-    background: rgba(129, 140, 248, 0.15);
-    border-color: #818cf8;
+    background: var(--active-color-soft);
+    border-color: var(--active-color);
     color: #f8fafc;
 }
 
@@ -1096,13 +1096,13 @@ body.rte-fullscreen-active .page-content {
     --rte-toolbar-border: #334155;
     --rte-btn-hover-bg: #334155;
     --rte-btn-active-bg: #475569;
-    --rte-btn-active-color: #818cf8;
+    --rte-btn-active-color: var(--active-color);
     --rte-content-bg: #0f1115;
     --rte-status-bg: #151921;
     --rte-status-color: #94a3b8;
     --rte-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-    --rte-primary: #818cf8;
-    --rte-primary-hover: #a5b4fc;
+    --rte-primary: var(--active-color);
+    --rte-primary-hover: var(--primary-hover);
     --rte-danger: #fda29b;
     --rte-dialog-overlay: rgba(0, 0, 0, 0.7);
 }
@@ -1116,11 +1116,11 @@ body.rte-fullscreen-active .page-content {
 }
 
 .theme-dark .rte-toolbar-btn.active {
-    background: rgba(129, 140, 248, 0.15);
+    background: var(--active-color-soft);
 }
 
 .theme-dark .rte-toolbar-btn.active:hover {
-    background: rgba(129, 140, 248, 0.25);
+    background: var(--active-color-soft);
 }
 
 .theme-dark .rte-dropdown-popup {
@@ -1234,7 +1234,7 @@ body.rte-fullscreen-active .page-content {
 
 .theme-dark .rte-input:focus {
     border-color: var(--rte-primary);
-    box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+    box-shadow: 0 0 0 var(--focus-ring-width, 2px) var(--active-color-glow);
 }
 
 .theme-dark .rte-btn-secondary {
@@ -1254,7 +1254,7 @@ body.rte-fullscreen-active .page-content {
 
 .theme-dark .rte-table-cell:hover,
 .theme-dark .rte-table-cell.highlight {
-    background: rgba(129, 140, 248, 0.2);
+    background: var(--active-color-soft);
     border-color: var(--rte-primary);
 }
 
@@ -1285,12 +1285,12 @@ body.rte-fullscreen-active .page-content {
 }
 
 .theme-dark .rte-tab:hover {
-    color: #818cf8;
+    color: var(--active-color);
 }
 
 .theme-dark .rte-tab.active {
-    color: #818cf8;
-    border-bottom-color: #818cf8;
+    color: var(--active-color);
+    border-bottom-color: var(--active-color);
 }
 
 .theme-dark .rte-char-item {
@@ -1299,8 +1299,8 @@ body.rte-fullscreen-active .page-content {
 }
 
 .theme-dark .rte-char-item:hover {
-    background: rgba(129, 140, 248, 0.15);
-    border-color: #818cf8;
+    background: var(--active-color-soft);
+    border-color: var(--active-color);
     color: #f8fafc;
 }
 

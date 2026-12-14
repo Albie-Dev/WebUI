@@ -4,9 +4,9 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 .role-create-container {
-    --p-primary: #6366f1;
-    --p-primary-light: #818cf8;
-    --p-primary-rgb: 99, 102, 241;
+    --p-primary: var(--active-color, #6366f1);
+    --p-primary-light: var(--active-color, #818cf8);
+    --p-primary-rgb: var(--active-color-rgb, 99, 102, 241);
     --p-secondary: #64748b;
     --p-bg: transparent;
     --p-card-bg: var(--surface-bg, #ffffff);
@@ -14,8 +14,8 @@
     --p-text-muted: var(--surface-text-muted, #64748b);
     --p-border: var(--surface-border, rgba(0, 0, 0, 0.08));
     --p-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    --p-radius: 16px;
-    --p-radius-sm: 8px;
+    --p-radius: var(--radius-lg);
+    --p-radius-sm: var(--radius-lg);
     --p-success: #10b981;
     --p-success-rgb: 16, 185, 129;
 
@@ -75,7 +75,7 @@
 .step-indicator {
     width: 48px;
     height: 48px;
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -124,7 +124,7 @@
     width: 80px;
     height: 3px;
     background: var(--p-border);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     margin: 0 12px;
     margin-bottom: 24px;
     transition: background 0.4s ease;
@@ -168,7 +168,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     font-size: 20px;
     color: var(--p-primary);
     background: linear-gradient(135deg, rgba(var(--p-primary-rgb), 0.1), rgba(var(--p-primary-rgb), 0.03));
@@ -209,7 +209,7 @@
     flex-direction: column;
     gap: 0;
     border: 1px solid var(--p-border);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
 }
 
@@ -263,7 +263,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px 16px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     font-weight: 800;
     font-size: 16px;
     color: var(--p-primary);
@@ -276,7 +276,7 @@
 }
 
 ::deep .search-box-system .lha-input {
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: transparent;
     border: 1px solid var(--p-border);
     box-shadow: none;
@@ -298,7 +298,7 @@
 ::deep section {
     background: var(--p-card-bg) !important;
     border: 1px solid var(--p-border) !important;
-    border-radius: 20px !important;
+    border-radius: var(--radius-lg) !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03) !important;
     overflow: hidden;
     transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
@@ -329,7 +329,7 @@
     height: 36px;
     background: linear-gradient(135deg, rgba(var(--p-primary-rgb), 0.1), rgba(var(--p-primary-rgb), 0.02));
     border: 1px solid rgba(var(--p-primary-rgb), 0.1);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -365,7 +365,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 14px 12px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     transition: background 0.2s;
     border-bottom: 1px solid var(--p-border);
 }
@@ -433,7 +433,7 @@
     align-items: center;
     gap: 8px;
     padding: 6px 8px 6px 6px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: rgba(var(--p-primary-rgb), 0.06);
     border: 1px solid rgba(var(--p-primary-rgb), 0.12);
     transition: all 0.2s ease;
@@ -447,7 +447,7 @@
 .u-avatar-sm {
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     background: linear-gradient(135deg, var(--p-primary), var(--p-primary-light));
     color: white;
     display: flex;
@@ -466,7 +466,7 @@
 .chip-remove {
     width: 22px;
     height: 22px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     border: none;
     background: transparent;
     color: var(--p-text-muted);
@@ -498,7 +498,7 @@
 .u-avatar {
     width: 36px;
     height: 36px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: linear-gradient(135deg, var(--p-primary), var(--p-primary-light));
     color: white;
     display: flex;
@@ -555,7 +555,7 @@
 .success-icon-wrapper {
     width: 96px;
     height: 96px;
-    border-radius: 28px;
+    border-radius: var(--radius-lg);
     background: linear-gradient(135deg, rgba(var(--p-success-rgb), 0.15), rgba(var(--p-success-rgb), 0.05));
     border: 2px solid rgba(var(--p-success-rgb), 0.2);
     display: flex;
@@ -574,7 +574,7 @@
 
 /* ── Glass Inputs ── */
 ::deep .glass-input .lha-input {
-    border-radius: 14px !important;
+    border-radius: var(--radius-lg) !important;
     border: 1px solid var(--p-border) !important;
     background: transparent !important;
     transition: all 0.3s ease !important;

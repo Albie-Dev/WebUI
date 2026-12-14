@@ -4,8 +4,8 @@
     --input-border: var(--lha-input-border, rgba(255, 255, 255, 0.1));
     --input-text: var(--lha-input-text, #ffffff);
     --input-placeholder: var(--lha-input-placeholder, rgba(255, 255, 255, 0.4));
-    --input-accent: var(--lha-primary, #00f0ff);
-    --input-accent-glow: var(--lha-primary-glow, rgba(0, 240, 255, 0.2));
+    --input-accent: var(--active-color, var(--lha-primary, #00f0ff));
+    --input-accent-glow: var(--active-color-glow, var(--lha-primary-glow, rgba(0, 240, 255, 0.2)));
 
     --input-error: var(--lha-danger, #ff4d4f);
     --input-success: var(--lha-success, #52c41a);
@@ -23,7 +23,7 @@
     width: 100%;
     background: var(--input-bg);
     border: 1px solid var(--input-border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     backdrop-filter: blur(8px);
     overflow: hidden;
@@ -32,24 +32,24 @@
 
 /* Sizing */
 .lha-input-size-small .lha-input-wrapper {
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     min-height: 36px;
 }
 
 .lha-input-size-medium .lha-input-wrapper {
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     min-height: 48px;
 }
 
 .lha-input-size-large .lha-input-wrapper {
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     min-height: 56px;
 }
 
 /* Focus and States */
 .lha-input-wrapper.is-focused {
     border-color: var(--input-accent);
-    box-shadow: 0 0 0 4px var(--input-accent-glow);
+    box-shadow: 0 0 0 var(--focus-ring-width, 2px) var(--input-accent-glow);
     background: color-mix(in srgb, var(--input-bg), var(--input-accent) 2%);
 }
 
@@ -58,7 +58,7 @@
 }
 
 .lha-input-wrapper.status-error.is-focused {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--input-error), transparent 80%);
+    box-shadow: 0 0 0 var(--focus-ring-width, 2px) color-mix(in srgb, var(--input-error), transparent 80%);
 }
 
 .lha-input-wrapper.status-success {
@@ -81,6 +81,11 @@
     font-size: 1rem;
     width: 100%;
     min-width: 0;
+}
+
+.lha-input-field[type="password"]::-ms-reveal,
+.lha-input-field[type="password"]::-ms-clear {
+    display: none;
 }
 
 .lha-input-size-small .lha-input-field {
@@ -166,7 +171,7 @@
     justify-content: center;
     cursor: pointer;
     padding: 0.5rem;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     transition: all 0.2s;
 }
 
@@ -186,7 +191,7 @@
     height: 1.25rem;
     border: 2px solid color-mix(in srgb, var(--input-text), transparent 80%);
     border-top-color: var(--input-accent);
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     animation: lha-spin 0.8s linear infinite;
 }
 

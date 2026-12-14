@@ -27,7 +27,7 @@
     align-items: center;
     height: var(--sidebar-item-height, 42px);
     padding: 0 var(--sidebar-padding-x, 12px);
-    border-radius: var(--sidebar-item-radius, 8px);
+    border-radius: var(--sidebar-item-radius, var(--radius-lg));
     color: var(--sidebar-text, #334155);
     cursor: pointer;
     gap: 10px;
@@ -48,7 +48,7 @@
 .lha-sidebar-item__row:focus-visible {
     outline: 2px solid var(--sidebar-text-active, #2563eb);
     outline-offset: -2px;
-    border-radius: var(--sidebar-item-radius, 8px);
+    border-radius: var(--sidebar-item-radius, var(--radius-lg));
 }
 
 /* ── Active State ── */
@@ -67,7 +67,7 @@
     transform: translateY(-50%);
     width: 3px;
     height: 24px;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     background-color: var(--sidebar-text-active, #2563eb);
 }
 
@@ -139,7 +139,7 @@
     min-width: 20px;
     height: 20px;
     padding: 0 6px;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     background-color: var(--sidebar-badge-bg, #ef4444);
     color: var(--sidebar-badge-text, #ffffff);
     font-size: 11px;

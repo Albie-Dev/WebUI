@@ -32,7 +32,7 @@
 /* Custom styling for system Input to match the premium design */
 ::deep .search-box-custom .lha-input-container {
     background: var(--surface-bg-alt) !important;
-    border-radius: 10px !important;
+    border-radius: var(--radius-lg) !important;
     border: 1px solid var(--surface-border) !important;
 }
 
@@ -52,7 +52,7 @@
 
 .user-list::-webkit-scrollbar-thumb {
     background: var(--surface-border);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
 }
 
 .user-item {
@@ -60,7 +60,7 @@
     align-items: center;
     padding: 12px;
     margin-bottom: 4px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     transition: background 0.2s;
     cursor: pointer;
 }
@@ -81,7 +81,7 @@
     width: 18px;
     height: 18px;
     border: 1.5px solid var(--surface-text-muted);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -111,7 +111,7 @@
 .avatar {
     width: 42px;
     height: 42px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     object-fit: cover;
     background: var(--surface-bg-alt);
     display: flex;
@@ -128,7 +128,7 @@
     right: 0;
     width: 10px;
     height: 10px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     border: 2px solid var(--surface-bg);
     background: var(--surface-text-muted);
 }
@@ -156,7 +156,7 @@
 
 .role-badge {
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.05em;

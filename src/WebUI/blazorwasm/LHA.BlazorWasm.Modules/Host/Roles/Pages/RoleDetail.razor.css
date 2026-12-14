@@ -1,7 +1,8 @@
 /* --- Premium Root Variables (Dark Mode Compatible) --- */
 .role-detail-container {
-    --p-primary: #6366f1;
-    --p-primary-light: #818cf8;
+    --p-primary: var(--active-color, #6366f1);
+    --p-primary-light: var(--active-color, #818cf8);
+    --p-primary-rgb: var(--active-color-rgb, 99, 102, 241);
     --p-secondary: #64748b;
     --p-bg: transparent;
     --p-card-bg: var(--surface-bg, #ffffff);
@@ -9,8 +10,8 @@
     --p-text-muted: var(--surface-text-muted, #64748b);
     --p-border: var(--surface-border, rgba(0, 0, 0, 0.08));
     --p-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    --p-radius: 16px;
-    --p-radius-sm: 8px;
+    --p-radius: var(--radius-lg);
+    --p-radius-sm: var(--radius-lg);
 
     color: var(--p-text);
     transition: all 0.3s ease;
@@ -105,7 +106,7 @@
     color: var(--p-text-muted);
     background: var(--p-border);
     padding: 4px 10px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -120,13 +121,13 @@
     background: var(--p-card-bg);
     border: 1px solid var(--p-border);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     padding: 6px;
     gap: 6px;
 }
 
 ::deep .role-detail-tabs.tabs-variant-pills .tab-item {
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     font-weight: 700;
     padding: 10px 20px;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -140,7 +141,7 @@
 /* Make active tab pop out like a modern macOS segmented control */
 ::deep .role-detail-tabs.tabs-variant-pills .tab-item-active {
     background: var(--p-primary) !important;
-    box-shadow: 0 4px 15px rgba(var(--tab-accent-rgb, 99, 102, 241), 0.35);
+    box-shadow: 0 4px 15px rgba(var(--active-color-rgb, 99, 102, 241), 0.35);
 }
 
 /* Search Box nicely integrated into header */
@@ -151,7 +152,7 @@
 }
 
 ::deep .search-box-system .lha-input {
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: transparent;
     border: 1px solid var(--p-border);
     box-shadow: none;
@@ -161,7 +162,7 @@
 ::deep .search-box-system .lha-input:focus-within {
     background: var(--p-card-bg);
     border-color: var(--p-primary-light);
-    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.1);
+    box-shadow: 0 4px 20px rgba(var(--active-color-rgb, 99, 102, 241), 0.1);
 }
 
 /* Permissions Grid highly polished */
@@ -181,7 +182,7 @@
 ::deep section {
     background: var(--p-card-bg) !important;
     border: 1px solid var(--p-border) !important;
-    border-radius: 20px !important;
+    border-radius: var(--radius-lg) !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03) !important;
     overflow: hidden;
     transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease;
@@ -211,9 +212,9 @@
     margin-right: 16px !important;
     width: 36px;
     height: 36px;
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.02));
-    border: 1px solid rgba(99, 102, 241, 0.1);
-    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(var(--active-color-rgb, 99, 102, 241), 0.1), rgba(var(--active-color-rgb, 99, 102, 241), 0.02));
+    border: 1px solid rgba(var(--active-color-rgb, 99, 102, 241), 0.1);
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -238,7 +239,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 14px 12px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     transition: background 0.2s;
     border-bottom: 1px solid var(--p-border);
 }
@@ -268,7 +269,7 @@
     font-weight: 800;
     background: var(--p-border);
     padding: 1px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     color: var(--p-text-muted);
     border: 1px solid var(--p-border);
 }
@@ -308,7 +309,7 @@
 .u-avatar {
     width: 36px;
     height: 36px;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: linear-gradient(135deg, var(--p-primary), var(--p-primary-light));
     color: white;
     display: flex;
@@ -316,7 +317,7 @@
     justify-content: center;
     font-weight: 800;
     font-size: 14px;
-    box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+    box-shadow: 0 4px 10px rgba(var(--active-color-rgb, 99, 102, 241), 0.2);
 }
 
 .u-name {
@@ -352,7 +353,7 @@
 
 .rights-body::-webkit-scrollbar-thumb {
     background: var(--p-border);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
 }
 
 .rights-body::-webkit-scrollbar-thumb:hover {
@@ -388,7 +389,7 @@
     display: flex;
     align-items: center;
     padding: 14px;
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
     background: var(--p-card-bg);
     border: 1px solid var(--p-border);
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -407,7 +408,7 @@
 .r-indicator {
     width: 4px;
     height: 20px;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     margin-right: 14px;
 }
 
@@ -447,7 +448,7 @@
     font-size: 9px;
     font-weight: 800;
     padding: 2px 7px;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     display: inline-flex;
     align-items: center;
     gap: 3px;

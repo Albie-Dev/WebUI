@@ -46,15 +46,15 @@
     --btn-secondary-border: #cbd5e1;
     --check-bg: #ffffff;
     --check-border: #64748b;
-    --link-color: #2563eb;
+    --link-color: var(--active-color);
 
     /* CInput theme-specific overrides for light mode */
     --lha-input-bg: #ffffff;
     --lha-input-border: #94a3b8;
     --lha-input-text: #020617;
     --lha-input-placeholder: #64748b;
-    --lha-primary: #2563eb;
-    --lha-primary-glow: rgba(37, 99, 235, 0.1);
+    --lha-primary: var(--active-color);
+    --lha-primary-glow: var(--active-color-glow);
     
     /* FormField theme-specific overrides for light mode */
     --lha-text-secondary: #475569;
@@ -100,8 +100,8 @@
 
 .theme-light ::deep .btn-secondary-ghost:hover {
     background: #f1f5f9 !important;
-    border-color: #2563eb !important;
-    color: #2563eb !important;
+    border-color: var(--active-color) !important;
+    color: var(--active-color) !important;
 }
 
 .remember-me-wrap {
@@ -143,7 +143,7 @@
     position: absolute;
     width: 700px;
     height: 700px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     filter: blur(150px);
     z-index: var(--z-index-base);
     opacity: 0.4;
@@ -195,7 +195,7 @@
     backdrop-filter: blur(25px);
     -webkit-backdrop-filter: blur(25px);
     border: 1px solid var(--panel-border);
-    border-radius: 24px;
+    border-radius: var(--radius-lg);
     padding: 1.5rem 1.75rem; /* Reduced padding from 2.25rem 2rem */
     box-shadow: var(--panel-shadow);
     transition: all 0.5s ease;
@@ -295,7 +295,7 @@
 }
 
 ::deep .btn-neon-pulse {
-    border-radius: 12px !important;
+    border-radius: var(--radius-lg) !important;
     height: 52px;
     letter-spacing: 2px;
     font-weight: 800 !important;
@@ -339,7 +339,7 @@
     border: 1px solid var(--btn-secondary-border) !important;
     font-size: 0.85rem !important;
     padding: 0.6rem 1.5rem !important;
-    border-radius: 10px !important;
+    border-radius: var(--radius-lg) !important;
     cursor: pointer;
     transition: all 0.3s;
     font-weight: 600 !important;

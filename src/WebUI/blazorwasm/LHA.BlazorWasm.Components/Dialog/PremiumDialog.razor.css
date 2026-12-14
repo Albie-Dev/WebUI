@@ -19,7 +19,7 @@
     background-color: var(--background-color);
     box-shadow: 0 32px 64px rgba(0, 0, 0, 0.2);
     border: 1px solid var(--border-color);
-    border-radius: 0.75rem;
+    border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
     max-height: 90vh;
@@ -56,7 +56,7 @@
 
 @media (max-width: 768px) {
     .premium-dialog-container {
-        border-radius: 1rem;
+        border-radius: var(--radius-lg);
         max-height: 95vh;
     }
 
@@ -103,7 +103,7 @@
     color: var(--text-muted);
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -137,7 +137,7 @@
 
 .premium-dialog-content::-webkit-scrollbar-thumb {
     background: var(--border-color);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
 }
 
 .premium-dialog-content::-webkit-scrollbar-thumb:hover {
@@ -150,14 +150,14 @@
     justify-content: flex-end;
     gap: 1rem;
     border-top: 1px solid var(--border-color);
-    border-radius: 0 0 0.75rem 0.75rem;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
 .premium-dialog-footer .lha-btn {
     padding: 0.75rem 1.75rem;
     font-size: 0.875rem;
     font-weight: 600;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-lg);
     cursor: pointer;
     transition: all 0.2s ease;
 }

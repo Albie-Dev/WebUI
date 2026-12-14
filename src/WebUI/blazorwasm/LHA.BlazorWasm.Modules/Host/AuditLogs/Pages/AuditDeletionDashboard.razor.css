@@ -75,7 +75,7 @@
 .panel-live > span {
     width: 7px;
     height: 7px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background: var(--dashboard-green);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--dashboard-green), transparent 86%);
 }
@@ -121,7 +121,7 @@
     gap: 8px;
     padding: 7px 11px;
     border: 1px solid var(--surface-border);
-    border-radius: 7px;
+    border-radius: var(--radius-lg);
     background: var(--surface-bg);
     color: var(--text-color);
     font: inherit;
@@ -161,7 +161,7 @@
     gap: 3px;
     padding: 3px;
     border: 1px solid var(--surface-border);
-    border-radius: 7px;
+    border-radius: var(--radius-lg);
     background: var(--surface-bg-alt);
 }
 
@@ -169,7 +169,7 @@
     min-width: 42px;
     padding: 5px 9px;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-muted);
     font: inherit;
@@ -205,7 +205,7 @@
     margin-bottom: 14px;
     padding: 11px 13px;
     border: 1px solid color-mix(in srgb, var(--dashboard-red), transparent 68%);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     background: color-mix(in srgb, var(--dashboard-red), transparent 94%);
     color: var(--dashboard-red);
     font-size: 11px;
@@ -233,7 +233,7 @@
 .last-purge {
     min-width: 0;
     border: 1px solid var(--surface-border);
-    border-radius: 9px;
+    border-radius: var(--radius-lg);
     background: var(--surface-bg);
 }
 
@@ -255,7 +255,7 @@
     display: grid;
     place-items: center;
     border: 1px solid currentColor;
-    border-radius: 7px;
+    border-radius: var(--radius-lg);
     background: color-mix(in srgb, currentColor, transparent 91%);
     font-size: 13px;
 }
@@ -269,7 +269,7 @@
 
 .kpi-tag {
     padding: 4px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--dashboard-violet), transparent 90%);
     color: var(--dashboard-violet);
     font-size: 8px;
@@ -365,7 +365,7 @@
 .panel-live {
     padding: 5px 7px;
     border: 1px solid var(--surface-border);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     font-size: 8px;
     text-transform: uppercase;
 }
@@ -397,7 +397,7 @@
 .legend-swatch {
     width: 7px;
     height: 7px;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
 }
 
 .legend-swatch--success { background: var(--dashboard-accent); }
@@ -472,7 +472,7 @@
 .chart-bar {
     min-width: 2px;
     flex: 1;
-    border-radius: 3px 3px 0 0;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
     transition: height 180ms ease;
 }
 
@@ -547,7 +547,7 @@
 .loading-bars i {
     width: 5px;
     height: 60%;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     background: var(--dashboard-accent);
     animation: bar-pulse 800ms ease-in-out infinite alternate;
 }
@@ -603,7 +603,7 @@
     place-items: center;
     margin-bottom: 3px;
     border: 1px solid var(--surface-border);
-    border-radius: 9px;
+    border-radius: var(--radius-lg);
     color: var(--text-muted);
     font-size: 16px;
 }
@@ -625,7 +625,7 @@
     width: 7px;
     height: 7px;
     flex: 0 0 7px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background: var(--dashboard-green);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--dashboard-green), transparent 88%);
 }
@@ -701,7 +701,7 @@
 .table-count {
     padding: 5px 7px;
     border: 1px solid var(--surface-border);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     color: var(--text-muted);
     font-family: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
     font-size: 8px;
@@ -800,7 +800,7 @@
     flex: 0 0 25px;
     display: grid;
     place-items: center;
-    border-radius: 7px;
+    border-radius: var(--radius-lg);
     background: color-mix(in srgb, var(--dashboard-green), transparent 90%);
     color: var(--dashboard-green);
     font-size: 10px;
@@ -852,7 +852,7 @@
 .retention-lock {
     padding: 6px 8px;
     border: 1px solid color-mix(in srgb, var(--dashboard-amber), transparent 75%);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     color: var(--dashboard-amber);
     font-size: 8px;
     text-transform: uppercase;
@@ -884,7 +884,7 @@
     min-height: 36px;
     padding: 7px 9px;
     border: 1px solid var(--surface-border);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     outline: none;
     background: var(--surface-bg-alt);
     color: var(--text-color);
@@ -893,8 +893,8 @@
 }
 
 .retention-input:focus {
-    border-color: var(--dashboard-accent);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--dashboard-accent), transparent 86%);
+    border-color: var(--active-color);
+    box-shadow: 0 0 0 var(--focus-ring-width, 2px) var(--active-color-glow);
 }
 
 .retention-hint {
@@ -917,7 +917,7 @@
     gap: 7px;
     padding: 7px 10px;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     font: inherit;
     font-size: 9px;
     font-weight: 650;
@@ -960,7 +960,7 @@
     margin: 0 17px 13px;
     padding: 10px 11px;
     border: 1px solid var(--surface-border);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     color: var(--text-muted);
     font-size: 9px;
     line-height: 1.5;
@@ -1013,7 +1013,7 @@
     height: 11px;
     border: 2px solid currentColor;
     border-right-color: transparent;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     animation: dashboard-spin 700ms linear infinite;
 }
 
@@ -1030,7 +1030,7 @@
     height: 27px;
     display: grid;
     place-items: center;
-    border-radius: 7px;
+    border-radius: var(--radius-lg);
     background: color-mix(in srgb, var(--dashboard-green), transparent 90%);
     color: var(--dashboard-green);
 }

@@ -16,7 +16,7 @@
     min-height: 48px;
     padding: 2px 1rem;
     border: 1px solid var(--input-border, rgba(255, 255, 255, 0.1));
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background-color: var(--input-bg, rgba(255, 255, 255, 0.05));
     color: var(--input-text, #fff);
     cursor: pointer;
@@ -27,7 +27,7 @@
 /* Sizing */
 .lha-select-size-small .select-input-container {
     min-height: 36px !important;
-    border-radius: 8px !important;
+    border-radius: var(--radius-lg) !important;
     padding: 0 0.75rem !important;
 }
 
@@ -36,8 +36,8 @@
 }
 
 .select-input-container.active {
-    border-color: var(--input-accent, #00f0ff);
-    box-shadow: 0 0 0 4px var(--input-accent-glow, rgba(0, 240, 255, 0.2));
+    border-color: var(--active-color, var(--input-accent, #00f0ff));
+    box-shadow: 0 0 0 var(--focus-ring-width, 2px) var(--active-color-glow, var(--input-accent-glow, rgba(0, 240, 255, 0.2)));
     background: color-mix(in srgb, var(--input-bg), var(--input-accent) 2%);
 }
 
@@ -48,7 +48,7 @@
     min-height: unset;
     height: 36px;
     padding: 0 8px;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     backdrop-filter: none;
 }
 
@@ -59,7 +59,7 @@
 
 .lha-select-variant-minimalist .select-input-container.active {
     background-color: var(--background-active, rgba(255, 255, 255, 0.15));
-    border-color: var(--primary-color, #0d6efd);
+    border-color: var(--active-color, var(--primary-color, #0d6efd));
     box-shadow: none;
 }
 
@@ -70,7 +70,7 @@
     min-height: unset;
     height: 36px;
     padding: 0 8px;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     backdrop-filter: none;
 }
 
@@ -81,7 +81,7 @@
 
 .lha-select-variant-ghost .select-input-container.active {
     background-color: var(--background-active, rgba(255, 255, 255, 0.1));
-    border-color: var(--primary-color, rgba(13, 110, 253, 0.5));
+    border-color: var(--active-color, var(--primary-color, rgba(13, 110, 253, 0.5)));
     box-shadow: none;
 }
 
@@ -122,10 +122,10 @@
 .select-tag {
     display: inline-flex;
     align-items: center;
-    background-color: #0d6efd;
+    background-color: var(--active-color, #0d6efd);
     color: #fff;
     padding: 0 8px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-size: 0.85rem;
     height: 1.5rem;
 }
@@ -196,7 +196,7 @@
     margin-top: 2px;
     background-color: var(--popup-bg);
     border: 1px solid var(--popup-border);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     box-shadow: var(--popup-shadow);
     z-index: var(--z-index-dropdown);
     overflow: hidden;
@@ -280,7 +280,7 @@
     width: 100%;
     padding: 6px 30px 6px 28px;
     border: 1px solid var(--border-color, #ced4da);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--background-color, #fff);
     color: var(--text-color);
     font-size: 0.9rem;
@@ -288,7 +288,7 @@
 }
 
 ::deep .search-input:focus {
-    border-color: #0d6efd;
+    border-color: var(--active-color, var(--primary-color, #0d6efd));
 }
 
 ::deep .search-clear {
@@ -313,6 +313,7 @@
 ::deep .select-item {
     padding: 0 12px;
     height: 38px;
+    border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -324,13 +325,17 @@
     box-sizing: border-box;
 }
 
+::deep .select-item:last-child {
+    border-bottom: 0;
+}
+
 ::deep .select-item:hover, ::deep .select-item.focused {
     background-color: var(--hover-bg, #f8f9fa);
 }
 
 ::deep .select-item.selected {
     background-color: var(--range-bg);
-    color: var(--primary-color);
+    color: var(--active-color, var(--primary-color));
     font-weight: 500;
 }
 
@@ -361,9 +366,9 @@
     display: inline-block;
     width: 1.5rem;
     height: 1.5rem;
-    border: 3px solid rgba(13, 110, 253, 0.2);
-    border-top: 3px solid #0d6efd;
-    border-radius: 50%;
+    border: 3px solid rgba(var(--active-color-rgb), 0.2);
+    border-top: 3px solid var(--active-color);
+    border-radius: var(--radius-circle);
     animation: selectSpin 0.7s linear infinite;
 }
 

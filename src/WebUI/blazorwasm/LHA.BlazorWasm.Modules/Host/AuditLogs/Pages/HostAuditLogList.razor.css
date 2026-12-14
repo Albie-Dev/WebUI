@@ -27,7 +27,7 @@
     display: grid;
     place-items: center;
     border: 1px solid color-mix(in srgb, var(--primary-color), transparent 76%);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     background: color-mix(in srgb, var(--primary-color), transparent 86%);
     color: var(--primary-color);
     font-size: 20px;
@@ -54,7 +54,7 @@
     width: 7px;
     height: 7px;
     flex: 0 0 7px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background: #10b981;
 }
 
@@ -81,7 +81,7 @@
     gap: 4px;
     padding: 12px 16px;
     border: 1px solid var(--surface-border);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     background: var(--surface-bg-alt);
 }
 
@@ -105,7 +105,7 @@
 .audit-table-card {
     overflow: hidden;
     border: 1px solid var(--surface-border);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     background: var(--surface-bg);
 }
 
@@ -182,7 +182,7 @@
 .exception-viewer-wrapper {
     background: var(--dt-sidebar-bg);
     border: 1px solid var(--dt-border);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     padding: 1rem;
     max-height: 500px;
     overflow-y: auto;
@@ -235,7 +235,7 @@
     height: 40px;
     background: rgba(var(--primary-color-rgb, 99, 102, 241), 0.1);
     color: var(--primary-color);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -264,7 +264,7 @@
 
 .value-container {
     padding: 0.5rem 0.75rem;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     font-family: 'JetBrains Mono', 'Fira Code', monospace;
     font-size: 0.8125rem;
     word-break: break-all;
@@ -318,7 +318,7 @@
 
 .tab-content-scroll::-webkit-scrollbar-thumb {
     background: var(--dt-border);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
 }
 
 /* Icon Colors */
@@ -349,7 +349,7 @@
     padding: 0.4rem 0.8rem;
     background: var(--surface-bg);
     border: 1px solid var(--surface-border);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     transition: all 0.2s;
 }
 
@@ -366,7 +366,7 @@
     align-items: center;
     background: rgba(0, 0, 0, 0.02);
     border: 2px dashed var(--surface-border);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     margin: 1rem 0;
 }
 

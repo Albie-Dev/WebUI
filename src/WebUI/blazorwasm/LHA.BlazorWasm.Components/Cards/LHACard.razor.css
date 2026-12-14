@@ -1,7 +1,7 @@
 .lha-card {
     --lha-card-bg: var(--card-bg, var(--color-bg-subtle, #ffffff));
     --lha-card-border: var(--card-border, var(--color-border-default, #e0e0e0));
-    --lha-card-radius: var(--card-radius, var(--radius-lg, 8px));
+    --lha-card-radius: var(--card-radius, var(--radius-lg));
     --lha-card-shadow: var(--card-shadow, var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.1)));
     --lha-card-shadow-hover: var(--card-shadow-hover, var(--shadow-md, 0 4px 12px rgba(0,0,0,0.15)));
     --lha-card-padding: var(--card-padding, var(--space-6, 24px));
@@ -134,7 +134,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm, 4px);
+    border-radius: var(--radius-sm);
     transition: all var(--transition-fast, 0.15s ease);
 }
 
@@ -158,7 +158,7 @@
     height: 24px;
     width: 40%;
     background-color: var(--color-skeleton-base, #eee);
-    border-radius: var(--radius-sm, 4px);
+    border-radius: var(--radius-sm);
     margin-bottom: var(--space-6, 24px);
 }
 
@@ -171,7 +171,7 @@
 .lha-card__skeleton-line {
     height: 16px;
     background-color: var(--color-skeleton-base, #eee);
-    border-radius: var(--radius-sm, 4px);
+    border-radius: var(--radius-sm);
 }
 
 @keyframes skeleton-pulse {

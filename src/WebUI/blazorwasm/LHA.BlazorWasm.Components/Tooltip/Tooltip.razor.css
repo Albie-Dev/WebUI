@@ -21,7 +21,7 @@
     background-color: var(--bs-dark, #212529);
     color: var(--bs-light, #ffffff);
     padding: 0.625rem 1rem;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     font-size: 0.8125rem;
     line-height: 1.5;
     white-space: normal; /* Allow text wrapping */

@@ -12,13 +12,22 @@ body {
 
 /* Global Topbar Variables */
 :root {
+    --active-color: #4f46e5;
+    --active-color-rgb: 79, 70, 229;
+    --active-color-glow: rgba(79, 70, 229, 0.16);
+    --active-color-soft: rgba(79, 70, 229, 0.1);
+    --bs-primary: var(--active-color);
+    --bs-primary-rgb: var(--active-color-rgb);
+    --bs-link-color: var(--active-color);
+    --bs-link-hover-color: var(--primary-hover);
+
     /* Topbar */
     --topbar-height: 56px;
     --topbar-bg: #ffffff;
     --topbar-border: #e4e7ec;
     --topbar-text: #101828;
     --topbar-text-muted: #667085;
-    --topbar-accent: #4f46e5;
+    --topbar-accent: var(--active-color);
     --topbar-z-index: 1000;
     --z-index-sidebar: 1010;
     --z-index-floating: 1020;
@@ -27,10 +36,10 @@ body {
     /* Sidebar */
     --sidebar-bg: #ffffff;
     --sidebar-bg-hover: #f1f5f9;
-    --sidebar-bg-active: rgba(79, 70, 229, 0.08);
+    --sidebar-bg-active: rgba(var(--active-color-rgb), 0.08);
     --sidebar-text: #334155;
     --sidebar-text-muted: #94a3b8;
-    --sidebar-text-active: #4f46e5;
+    --sidebar-text-active: var(--active-color);
     --sidebar-border: #e4e7ec;
     --sidebar-divider: #e4e7ec;
     --sidebar-badge-bg: #ef4444;
@@ -40,16 +49,26 @@ body {
     --sidebar-scrollbar-track: transparent;
     --sidebar-shadow: none;
     --sidebar-resize-handle: #cbd5e1;
-    --sidebar-resize-handle-active: #4f46e5;
+    --sidebar-resize-handle-active: var(--active-color);
     --sidebar-transition-speed: 250ms;
     --sidebar-icon-size: 20px;
-    --sidebar-item-radius: 8px;
+    --sidebar-item-radius: var(--radius-lg);
     --sidebar-item-height: 42px;
     --sidebar-padding-x: 12px;
     --sidebar-indent: 16px;
     --radius-full: 9999px;
-    --radius-lg: 16px;
-    --radius-md: 12px;
+    --radius-circle: 50%;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --focus-ring-width: 2px;
+
+    --bs-border-radius: var(--radius-sm);
+    --bs-border-radius-sm: var(--radius-xs);
+    --bs-border-radius-lg: var(--radius-md);
+    --bs-border-radius-xl: var(--radius-lg);
+    --bs-border-radius-xxl: var(--radius-lg);
 
     /* Surface & Colors */
     --surface-bg: #ffffff;
@@ -57,40 +76,69 @@ body {
     --surface-text: #1e293b;
     --surface-text-muted: #64748b;
     --surface-border: #e4e7ec;
-    --primary-color: #4f46e5;
+    --primary-color: var(--active-color);
     --primary-hover: #4338ca;
-    --primary-glow: rgba(79, 70, 229, 0.12);
+    --primary-glow: var(--active-color-glow);
 }
 
 .theme-dark {
+    --active-color: #818cf8;
+    --active-color-rgb: 129, 140, 248;
+    --active-color-glow: rgba(129, 140, 248, 0.2);
+    --active-color-soft: rgba(129, 140, 248, 0.18);
+    --bs-primary: var(--active-color);
+    --bs-primary-rgb: var(--active-color-rgb);
+    --bs-link-color: var(--active-color);
+    --bs-link-hover-color: var(--primary-hover);
+
     --topbar-bg: #13161d;
     --topbar-border: #232834;
     --topbar-text: #f1f5f9;
     --topbar-text-muted: #94a3b8;
-    --topbar-accent: #818cf8;
+    --topbar-accent: var(--active-color);
     --topbar-shadow: none;
 
     --sidebar-bg: #0a0c10;
     --sidebar-bg-hover: #13161d;
-    --sidebar-bg-active: rgba(79, 70, 229, 0.18);
+    --sidebar-bg-active: rgba(var(--active-color-rgb), 0.18);
     --sidebar-text: #cbd5e1;
     --sidebar-text-muted: #7c8b9f;
-    --sidebar-text-active: #c7d2fe;
+    --sidebar-text-active: var(--active-color);
     --sidebar-border: #232834;
     --sidebar-divider: #232834;
     --sidebar-scrollbar-thumb: #3b4254;
     --sidebar-shadow: none;
     --sidebar-resize-handle: #3b4254;
-    --sidebar-resize-handle-active: #818cf8;
+    --sidebar-resize-handle-active: var(--active-color);
 
     --surface-bg: #181c25;
     --surface-bg-alt: #13161d;
     --surface-text: #f1f5f9;
     --surface-text-muted: #94a3b8;
     --surface-border: #232834;
-    --primary-color: #818cf8;
+    --primary-color: var(--active-color);
     --primary-hover: #a5b4fc;
-    --primary-glow: rgba(129, 140, 248, 0.16);
+    --primary-glow: var(--active-color-glow);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--active-color);
+    --bs-btn-border-color: var(--active-color);
+    --bs-btn-hover-bg: var(--primary-hover);
+    --bs-btn-hover-border-color: var(--primary-hover);
+    --bs-btn-active-bg: var(--active-color);
+    --bs-btn-active-border-color: var(--active-color);
+    --bs-btn-disabled-bg: var(--active-color);
+    --bs-btn-disabled-border-color: var(--active-color);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--active-color);
+    --bs-btn-border-color: var(--active-color);
+    --bs-btn-hover-bg: var(--active-color);
+    --bs-btn-hover-border-color: var(--active-color);
+    --bs-btn-active-bg: var(--active-color);
+    --bs-btn-active-border-color: var(--active-color);
 }
 
 /* Remove default Blazor outlines that clash with custom designs */

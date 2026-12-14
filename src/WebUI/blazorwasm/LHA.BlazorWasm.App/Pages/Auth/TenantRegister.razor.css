@@ -40,8 +40,8 @@
   --lha-input-border: #94a3b8;
   --lha-input-text: #020617;
   --lha-input-placeholder: #64748b;
-  --lha-primary: #2563eb;
-  --lha-primary-glow: rgba(37, 99, 235, 0.1);
+  --lha-primary: var(--active-color);
+  --lha-primary-glow: var(--active-color-glow);
 }
 
 .theme-light .ambient-glow {
@@ -70,8 +70,8 @@
 }
 
 .theme-light .plan-card.selected {
-  border: 2px solid var(--neon-blue) !important;
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.1) !important;
+  border: 2px solid var(--active-color) !important;
+  box-shadow: 0 0 15px var(--active-color-glow) !important;
 }
 
 ::deep .form-field .form-label {
@@ -88,8 +88,8 @@
 
 .theme-light ::deep .btn-secondary-ghost:hover {
   background: #f1f5f9 !important;
-  border-color: #2563eb !important;
-  color: #2563eb !important;
+  border-color: var(--active-color) !important;
+  color: var(--active-color) !important;
 }
 
 .register-container {
@@ -124,7 +124,7 @@
   position: absolute;
   width: 600px;
   height: 600px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   filter: blur(140px);
   z-index: 1;
   opacity: 0.5;
@@ -167,7 +167,7 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border);
-  border-radius: 24px;
+  border-radius: var(--radius-lg);
   padding: 2rem 2rem;
   box-shadow: var(--glass-shadow);
   transition: all 0.5s ease;
@@ -245,7 +245,7 @@
 .step-circle {
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--radius-circle);
   background: var(--step-bg);
   border: 1px solid var(--step-border);
   display: flex;
@@ -256,10 +256,10 @@
 }
 
 .step.active .step-circle {
-  background: var(--neon-blue);
-  color: #000;
-  border-color: var(--neon-blue);
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+  background: var(--active-color);
+  color: #fff;
+  border-color: var(--active-color);
+  box-shadow: 0 0 15px var(--active-color-glow);
 }
 
 .step.completed .step-circle {
@@ -324,7 +324,7 @@
 .plan-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   padding: 0.75rem 1rem;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -341,9 +341,9 @@
 }
 
 .plan-card.selected {
-  background: rgba(0, 240, 255, 0.05);
-  border-color: var(--neon-blue);
-  box-shadow: 0 0 30px rgba(0, 240, 255, 0.15);
+  background: var(--active-color-soft);
+  border-color: var(--active-color);
+  box-shadow: 0 0 30px var(--active-color-glow);
   transform: translateY(-5px);
 }
 
@@ -473,15 +473,15 @@
   border: 1px solid var(--input-border);
   color: var(--reg-text);
   padding: 0.8rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   outline: none;
   font-size: 1rem;
   transition: all 0.3s ease;
 }
 
 .glass-input:focus {
-  border-color: var(--neon-blue);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+  border-color: var(--active-color);
+  box-shadow: 0 0 10px var(--active-color-glow);
   background: rgba(0, 0, 0, 0.3);
 }
 
@@ -541,7 +541,7 @@
   max-width: 400px;
   height: 4px;
   background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   margin-top: 2rem;
   overflow: hidden;
   position: relative;
@@ -585,7 +585,7 @@
 }
 
 ::deep .btn-primary-refined {
-  border-radius: 12px !important;
+  border-radius: var(--radius-lg) !important;
   background: linear-gradient(135deg, #7000ff 0%, #00d4ff 100%) !important;
   border: none !important;
   box-shadow: 0 4px 15px rgba(112, 0, 255, 0.3) !important;
@@ -612,7 +612,7 @@
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
   color: #fff !important;
   padding: 0.7rem 1.8rem !important;
-  border-radius: 30px !important;
+  border-radius: var(--radius-lg) !important;
   font-weight: 500;
   cursor: pointer;
   display: flex;

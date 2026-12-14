@@ -46,7 +46,7 @@
     justify-content: center;
     font-size: 0.8125rem;
     color: var(--dt-text-secondary);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     border: 1px solid transparent;
     background: transparent;
     cursor: pointer;
@@ -99,7 +99,7 @@
     background: var(--dt-bg);
     color: var(--dt-text-primary);
     border: 1px solid var(--dt-border);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     font-size: 0.8125rem;
     font-weight: 600;
     outline: none;
@@ -125,7 +125,7 @@
     padding: 0 10px !important;
     background: var(--dt-bg) !important;
     border-color: var(--dt-border) !important;
-    border-radius: 6px !important;
+    border-radius: var(--radius-md) !important;
 }
 
 ::deep .select-wrapper.dt-pager-select .select-value {
@@ -154,7 +154,7 @@
     box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.12) !important;
     /* Softer shadow as requested */
     min-width: 80px !important;
-    border-radius: 8px !important;
+    border-radius: var(--radius-lg) !important;
 }
 
 ::deep .select-wrapper.dt-pager-select .select-item {

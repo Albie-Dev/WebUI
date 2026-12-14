@@ -32,7 +32,7 @@
 }
 
 .lha-switch-control:focus-visible {
-    outline: 2px solid var(--primary-color, #3b82f6);
+    outline: 2px solid var(--active-color, var(--primary-color, #3b82f6));
     outline-offset: 2px;
 }
 
@@ -41,7 +41,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    border-radius: 9999px;
+    border-radius: var(--radius-full);
     background-color: var(--switch-track-bg, #cbd5e1);
     transition: background-color 0.3s ease;
 }
@@ -49,7 +49,7 @@
 /* Thumb (circle that slides) */
 .lha-switch-thumb {
     position: absolute;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background-color: #ffffff;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
     transition: transform 0.3s ease;
@@ -111,7 +111,7 @@
 
 /* Checked state (ON) - Primary color */
 .lha-switch.is-checked .lha-switch-track {
-    background-color: var(--primary-color, #3b82f6);
+    background-color: var(--active-color, var(--primary-color, #3b82f6));
 }
 
 /* Disabled state */

@@ -19,7 +19,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background-color: var(--theme-toggle-bg, #f0f0f0);
     transition: background-color 0.3s;
 }
@@ -31,7 +31,7 @@
 .theme-switch.ts-toggle .toggle-track {
     position: relative;
     background-color: var(--theme-toggle-track, #ccc);
-    border-radius: 20px;
+    border-radius: var(--radius-full);
     display: flex;
     align-items: center;
     transition: background-color 0.3s;
@@ -43,7 +43,7 @@
 
 .toggle-thumb {
     position: absolute;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background-color: #fff;
     display: flex;
     align-items: center;

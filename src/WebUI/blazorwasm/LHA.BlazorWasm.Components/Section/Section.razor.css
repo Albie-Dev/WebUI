@@ -4,7 +4,7 @@
 
 /* Root */
 .section {
-    border-radius: 0.75rem;
+    border-radius: var(--radius-lg);
     margin-bottom: 1rem;
     font-family: inherit;
     overflow: hidden;
@@ -107,7 +107,7 @@
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     transform: rotate(-90deg);
 }
 

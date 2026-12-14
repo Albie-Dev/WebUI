@@ -9,7 +9,7 @@
     height: var(--lha-picker-max-height, 420px);
     background: var(--popup-bg, #ffffff);
     border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     box-shadow: var(--popup-shadow);
     display: flex;
     flex-direction: column;
@@ -61,7 +61,7 @@
 ::deep .search-input {
     width: 100%;
     padding: 8px 12px 8px 36px;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     border: 1px solid var(--border-color, #e2e8f0);
     background: var(--background-color, #f8fafc);
     color: var(--text-color, #1e293b);
@@ -91,7 +91,7 @@
 
 .grid-scroll-area::-webkit-scrollbar-thumb {
     background: var(--border-color, #e2e8f0);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
 }
 
 /* Grid Typography */
@@ -123,7 +123,7 @@
     font-size: 1.5rem;
     border: none;
     background: transparent;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     cursor: pointer;
     transition: all 0.1s;
     user-select: none;
@@ -152,7 +152,7 @@
     border: none;
     background: transparent;
     color: var(--text-muted, #64748b);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition: all 0.2s;
 }
@@ -178,7 +178,7 @@
         top: auto;
         width: 100%;
         height: 50vh;
-        border-radius: 20px 20px 0 0;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
         animation: slideUpMobile 0.3s ease-out;
     }
 

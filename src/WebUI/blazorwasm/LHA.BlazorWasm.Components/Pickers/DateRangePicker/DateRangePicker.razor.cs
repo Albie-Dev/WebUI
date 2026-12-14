@@ -24,6 +24,9 @@ public partial class DateRangePicker<TInner> : PickerBase<DateRange<TInner>>
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        LeftState.CurrentMonth = State.CurrentMonth;
+        RightState.CurrentMonth = State.CurrentMonth.AddMonths(1);
+
         if (string.IsNullOrEmpty(Format))
         {
             Format = "yyyy-MM-dd";

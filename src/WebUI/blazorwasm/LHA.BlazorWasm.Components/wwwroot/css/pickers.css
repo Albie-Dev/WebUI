@@ -25,7 +25,7 @@
 .picker-popup::-webkit-scrollbar-thumb,
 *::-webkit-scrollbar-thumb {
     background: var(--text-muted);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     border: 2px solid transparent;
 }
 
@@ -49,7 +49,7 @@
     display: flex;
     align-items: center;
     border: 1px solid var(--input-border, rgba(255, 255, 255, 0.1));
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background-color: var(--input-bg, rgba(255, 255, 255, 0.05));
     color: var(--input-text, #fff);
     cursor: pointer;
@@ -61,7 +61,7 @@
 /* Sizing */
 .lha-picker-size-small .picker-input-container {
     min-height: 36px !important;
-    border-radius: 8px !important;
+    border-radius: var(--radius-lg) !important;
 }
 
 .lha-picker-size-small .picker-input {
@@ -80,8 +80,8 @@
 }
 
 .picker-input-container.active {
-    border-color: var(--input-accent, #00f0ff);
-    box-shadow: 0 0 0 4px var(--input-accent-glow, rgba(0, 240, 255, 0.2));
+    border-color: var(--active-color, var(--input-accent, #00f0ff));
+    box-shadow: 0 0 0 var(--focus-ring-width, 2px) var(--active-color-glow, var(--input-accent-glow, rgba(0, 240, 255, 0.2)));
     outline: 0;
 }
 
@@ -150,21 +150,30 @@
 
 .picker-clear {
     position: absolute;
+    top: 50%;
     right: 42px;
+    padding: 0;
     background: var(--border-color);
     border: none;
     color: var(--text-muted);
     font-size: 0.8rem;
     width: 22px;
     height: 22px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    line-height: 1;
     transition: all 0.2s;
     opacity: 0;
     z-index: var(--z-index-deep);
+    transform: translateY(-50%);
+}
+
+.picker-clear i {
+    display: block;
+    line-height: 1;
 }
 
 .picker-input-container:hover .picker-clear {
@@ -184,7 +193,7 @@
     left: 0;
     background: var(--popup-bg);
     border: 1px solid var(--popup-border);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
     box-shadow: var(--popup-shadow);
     z-index: var(--z-index-dropdown);
     width: max-content;
@@ -261,7 +270,7 @@
     color: var(--text-color) !important;
     cursor: pointer;
     padding: 2px 6px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     outline: none;
     transition: all 0.2s;
 }
@@ -288,7 +297,7 @@
     padding: 0 4px 0 8px !important;
     background: var(--divider-color) !important;
     border: none !important;
-    border-radius: 6px !important;
+    border-radius: var(--radius-md) !important;
 }
 
 .header-select .select-value {
@@ -297,8 +306,14 @@
 }
 
 .header-select .select-arrow-container {
-    width: 14px !important;
-    height: 14px !important;
+    flex: 0 0 12px;
+    width: 12px !important;
+    height: 12px !important;
+}
+
+.header-select .select-arrow {
+    font-size: 0.6rem;
+    line-height: 1;
 }
 
 .month-select.select-wrapper {
@@ -312,7 +327,7 @@
 .nav-btn {
     background: var(--hover-bg);
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     cursor: pointer;
     width: 40px;
     height: 40px;
@@ -348,7 +363,7 @@
     aspect-ratio: 1;
     background: transparent;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -396,7 +411,7 @@
     bottom: 4px;
     width: 4px;
     height: 4px;
-    border-radius: 50%;
+    border-radius: var(--radius-circle);
     background-color: var(--primary-color);
 }
 
@@ -419,13 +434,13 @@
 }
 
 .calendar-day.range-start {
-    border-radius: 8px 0 0 8px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
     background-color: var(--primary-color);
     color: #fff;
 }
 
 .calendar-day.range-end {
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
     background-color: var(--primary-color);
     color: #fff;
 }
@@ -439,7 +454,7 @@
     padding: 4px 12px;
     /* Wider shaded area */
     background: var(--divider-color);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     /* Modern rounded look */
 }
 
@@ -447,7 +462,7 @@
     padding: 4px 8px;
     border: 1px solid var(--border-color);
     /* Add subtle border for definition */
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     font-size: 0.95rem;
     font-weight: 700;
     min-width: 44px;
@@ -476,7 +491,7 @@
     padding: 0 2px 0 6px !important;
     background-color: var(--input-bg) !important;
     border: 1px solid var(--border-color) !important;
-    border-radius: 4px !important;
+    border-radius: var(--radius-sm) !important;
 }
 
 .time-select .select-value {
@@ -486,8 +501,14 @@
 }
 
 .time-select .select-arrow-container {
-    width: 10px !important;
-    height: 10px !important;
+    flex: 0 0 12px;
+    width: 12px !important;
+    height: 12px !important;
+}
+
+.time-select .select-arrow {
+    font-size: 0.6rem;
+    line-height: 1;
 }
 
 .time-separator {
@@ -503,7 +524,7 @@
     gap: 2px;
     background: var(--input-bg);
     padding: 2px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     margin-left: 4px;
 }
 
@@ -511,7 +532,7 @@
     border: none;
     background: transparent;
     padding: 1px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     font-size: 0.6rem;
     font-weight: 800;
     color: var(--text-muted);
@@ -592,7 +613,7 @@
     border: none;
     padding: 10px 20px;
     /* Reduced from 14px 24px */
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     /* More modern */
     font-weight: 700;
     font-size: 0.9rem;
@@ -664,7 +685,7 @@
         width: 100%;
         min-width: 100%;
         max-height: min(85vh, calc(100dvh - 24px));
-        border-radius: 20px 20px 0 0;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
         padding: 24px var(--picker-mobile-padding);
         transform: translateY(100%);
         box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.15);
